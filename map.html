@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта Looty Bay — Aventus</title>
+<meta name="claude:search" content="Карта Looty Bay из игры ROB RUN для команды Aventus: районы Лорейн-Хиллз, Санни-Бич, Палмсайд и Даунтаун с подсказками, где чаще появляются кусты и лут. Игроки ставят свои метки кустов, лута, сейфов и опасных мест, в комнате команды метки общие. Работает на телефоне и компьютере, с приближением и фильтрами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: штурманская карта налёта — метки, коротко
+   IDEA: бумажная карта города с булавками команды
+   PICTURE: сама карта Looty Bay во всю ширину с метками
+   COLOUR and TYPE: асфальт, красная полоса, цвета редкости кустов; Russo One + Rubik
+   LAYOUT: шапка, панель фильтров, карта + боковая панель (снизу на телефоне) */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101215);--card:light-dark(#fff,#191c21);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#d5d9df,#2a2f37);--red:#e0242f;--g:#3fa957;--p:#9a5bd6;--y:#e0a514}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+<script src="common.js"></script>
+</head>
+<body data-page="map">
+
+<style>
+.top{background:#14161a;color:#eef0f3;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title">Карта Looty Bay</h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px}
+.pill[aria-pressed=false]{opacity:.45}
+.pill.add[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+.pill.add[aria-pressed=false]{opacity:1}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.zoom{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.zoom button{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+</style>
+<nav class="bar"><div class="wrap">
+  <button class="pill add" id="addMode" aria-pressed="false"></button>
+  <span id="filters" style="display:contents"></span>
+  <span class="zoom"><button id="zOut" aria-label="−">−</button><button id="zIn" aria-label="+">+</button></span>
+</div></nav>
+
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 340px}}
+.mapbox{border-radius:14px;overflow:auto;border:1px solid var(--line);background:#5fb0b8;max-height:78vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.inner{position:relative;width:100%;aspect-ratio:1343/988}
+.inner img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.inner.adding{cursor:crosshair}
+.pin{position:absolute;transform:translate(-50%,-100%);width:30px;height:38px;border:0;background:none;padding:0;cursor:pointer;z-index:2}
+.pin svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0007)}
+.pin.sel svg{transform:scale(1.25);transform-origin:50% 100%}
+.pin.ghost{opacity:.8;pointer-events:none;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(-50%,-112%)}}
+.dist{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#14161a;color:#fff;font:700 15px Rubik,sans-serif;cursor:pointer;z-index:1;box-shadow:0 2px 6px #0006}
+.dist[aria-pressed=true]{background:var(--red)}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:22px;margin-bottom:8px}
+.panel h3{font-size:16px;margin:12px 0 4px}
+.panel ul{margin:6px 0 0;padding-left:18px}
+.panel li{margin:4px 0}
+.panel .src{font-size:13px;color:var(--mute);margin-top:10px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.types button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:left}
+.types button[aria-pressed=true]{border:2px solid var(--ink)}
+textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:16px;resize:vertical}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn.g{background:none;color:var(--ink);border:1px solid var(--line)}
+.plist{list-style:none;padding:0!important;margin:0;max-height:300px;overflow:auto}
+.plist li{margin:0!important}
+.plist button{width:100%;display:flex;gap:10px;align-items:center;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left;padding:6px 2px}
+.plist small{color:var(--mute);display:block;font-size:12px}
+.mode{font-size:13px;color:var(--mute)}
+</style>
+<main class="band"><div class="wrap lay">
+  <div>
+    <div class="mapbox" id="box"><div class="inner" id="inner"><img src="img/looty-bay.webp" alt="Looty Bay" draggable="false"></div></div>
+    <p class="mode" id="modeLine"></p>
+  </div>
+  <aside class="side">
+    <div class="panel" id="panel"></div>
+    <div class="panel"><h2 id="listT"></h2><ul class="plist" id="plist"></ul></div>
+  </aside>
+</div></main>
+
+<footer class="band"><div class="wrap mute" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const TYPES={g:'var(--g)',p:'var(--p)',y:'var(--y)',loot:'#2a7bd6',safe:'#6b7280',danger:'#e0242f',note:'#f1f1f1'};
+const GLYPH={g:'leaf',p:'leaf',y:'leaf',loot:'bag',safe:'lock',danger:'bang',note:'dot'};
+const G={leaf:'<path d="M15 9c-4 0-6 3-6 6 3 0 6-2 6-6zM15 9c4 0 6 3 6 6-3 0-6-2-6-6zM15 10v9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+bag:'<path d="M10 12h10l-1 8h-8zM12 12a3 3 0 0 1 6 0" stroke="#fff" stroke-width="1.8" fill="none"/>',
+lock:'<rect x="10" y="13" width="10" height="7" rx="1.5" fill="#fff"/><path d="M12 13v-2a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="1.8" fill="none"/>',
+bang:'<path d="M15 9v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="20" r="1.6" fill="#fff"/>',
+dot:'<circle cx="15" cy="14.5" r="3.5" fill="#14161a"/>'};
+const pinSvg=t=>`<svg viewBox="0 0 30 38"><path d="M15 37C15 37 2 22 2 14a13 13 0 0 1 26 0c0 8-13 23-13 23z" fill="${TYPES[t]}" stroke="#14161a" stroke-width="1.5"/>${G[GLYPH[t]]}</svg>`;
+const DIST={lh:[35,17.4],sb:[28.9,53.6],ps:[54.1,73.4],dt:[81.9,59.9]};
+const L={
+ru:{title:'Карта Looty Bay',sub:'Нажмите на «i» у района — увидите, где там чаще находят кусты и лут. Ставьте свои метки: в комнате команды их видят все.',add:'Поставить метку',adding:'Нажмите на карту, куда поставить метку',solo:'Метки сохраняются только в этом браузере. Войдите в комнату на странице «Команда», чтобы делиться ими.',shared:'Метки общие для комнаты',t:{g:'Куст необычный',p:'Куст эпический',y:'Куст легендарный',loot:'Лут',safe:'Сейф / ключ',danger:'Опасно',note:'Заметка'},newT:'Новая метка',note:'Заметка (необязательно)',save:'Сохранить',cancel:'Отмена',del:'Удалить метку',by:'Поставил',list:'Метки',empty:'Меток пока нет. Нажмите «Поставить метку».',
+gen:'Где искать кусты',genL:['Чаще всего — в четырёх оружейных магазинах на карте.','Также: Equipment Store (East и West), кафе Rusty’s Burgers, отели Reef и Seasons.','Редкие (эпические и легендарные) — в комнатах по ключ-карте: коттедж №3 в Лорейн-Хиллз и секретный склад Grand Hotel.','Где именно появится куст, решает сервер: если пусто — едьте к следующему месту.'],genS:'По данным фанатских вики, точных координат игра не публикует. Отмечайте найденное — так карта станет точнее.',
+d:{lh:['Лорейн-Хиллз',['Коттедж №3: комната по ключ-карте с редкими кустами.','В подвале коттеджа на северо-востоке — плантация под лампами (53 растения в файлах игры).']],sb:['Санни-Бич',['Grand Hotel: секретный склад по ключ-карте, редкие кусты. Там же бижутерия и ювелирка.','Аптека и магазин электроники Sunny Beach, магазин у дома.']],ps:['Палмсайд',['Проверенных данных о кустах здесь нет — ставьте метки, если нашли.']],dt:['Даунтаун',['Оружейный магазин на юге Даунтауна — одно из самых частых мест кустов.','Аптека, магазин электроники и заправка Downtown, магазины у дома (север и центр).']]},
+foot:'Фанатский сайт команды Aventus, не связан с Kefir. Подсказки по районам — из фанатских вики (robrun.pro, robrunstatus.com, tposegaming.com, timesaver.gg), декабрь 2026. Карта — скриншот из игры ROB RUN © Kefir.',ago:{m:'мин назад',h:'ч назад',d:'дн назад',now:'только что'}},
+uk:{title:'Мапа Looty Bay',sub:'Натисніть «i» біля району — побачите, де там частіше знаходять кущі й лут. Ставте свої мітки: у кімнаті команди їх бачать усі.',add:'Поставити мітку',adding:'Натисніть на мапу, куди поставити мітку',solo:'Мітки зберігаються лише в цьому браузері. Увійдіть у кімнату на сторінці «Команда», щоб ділитися ними.',shared:'Мітки спільні для кімнати',t:{g:'Кущ незвичайний',p:'Кущ епічний',y:'Кущ легендарний',loot:'Лут',safe:'Сейф / ключ',danger:'Небезпечно',note:'Нотатка'},newT:'Нова мітка',note:'Нотатка (необов’язково)',save:'Зберегти',cancel:'Скасувати',del:'Видалити мітку',by:'Поставив',list:'Мітки',empty:'Міток поки немає. Натисніть «Поставити мітку».',
+gen:'Де шукати кущі',genL:['Найчастіше — у чотирьох збройових магазинах на мапі.','Також: Equipment Store (East і West), кафе Rusty’s Burgers, готелі Reef і Seasons.','Рідкісні (епічні й легендарні) — у кімнатах за ключ-картою: котедж №3 у Лорейн-Хіллз і секретний склад Grand Hotel.','Де саме з’явиться кущ, вирішує сервер: якщо порожньо — їдьте до наступного місця.'],genS:'За даними фанатських вікі, точних координат гра не публікує. Позначайте знайдене — так мапа стане точнішою.',
+d:{lh:['Лорейн-Хіллз',['Котедж №3: кімната за ключ-картою з рідкісними кущами.','У підвалі котеджу на північному сході — плантація під лампами (53 рослини у файлах гри).']],sb:['Санні-Біч',['Grand Hotel: секретний склад за ключ-картою, рідкісні кущі. Там же біжутерія та ювелірка.','Аптека й магазин електроніки Sunny Beach, магазин біля дому.']],ps:['Палмсайд',['Перевірених даних про кущі тут немає — ставте мітки, якщо знайшли.']],dt:['Даунтаун',['Збройовий магазин на півдні Даунтауна — одне з найчастіших місць кущів.','Аптека, магазин електроніки й заправка Downtown, магазини біля дому (північ і центр).']]},
+foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir. Підказки по районах — з фанатських вікі (robrun.pro, robrunstatus.com, tposegaming.com, timesaver.gg), грудень 2026. Мапа — скриншот із гри ROB RUN © Kefir.',ago:{m:'хв тому',h:'год тому',d:'дн тому',now:'щойно'}},
+it:{title:'Mappa di Looty Bay',sub:'Tocca la «i» di un quartiere per vedere dove si trovano più spesso piante e loot. Metti i tuoi segnaposto: nella stanza del team li vedono tutti.',add:'Aggiungi segnaposto',adding:'Tocca la mappa dove vuoi il segnaposto',solo:'I segnaposto restano solo in questo browser. Entra in una stanza nella pagina «Team» per condividerli.',shared:'Segnaposto condivisi con la stanza',t:{g:'Pianta non comune',p:'Pianta epica',y:'Pianta leggendaria',loot:'Loot',safe:'Cassaforte / chiave',danger:'Pericolo',note:'Nota'},newT:'Nuovo segnaposto',note:'Nota (facoltativa)',save:'Salva',cancel:'Annulla',del:'Elimina segnaposto',by:'Messo da',list:'Segnaposto',empty:'Nessun segnaposto. Premi «Aggiungi segnaposto».',
+gen:'Dove cercare le piante',genL:['Più spesso nelle quattro armerie della mappa.','Anche: Equipment Store (East e West), caffè Rusty’s Burgers, hotel Reef e Seasons.','Le rare (epiche e leggendarie) nelle stanze con keycard: cottage n. 3 a Loraine Hills e magazzino segreto del Grand Hotel.','Dove compare una pianta lo decide il server: se è vuoto, passa al posto successivo.'],genS:'Secondo le wiki dei fan, il gioco non pubblica coordinate esatte. Segna ciò che trovi: così la mappa diventa più precisa.',
+d:{lh:['Loraine Hills',['Cottage n. 3: stanza con keycard e piante rare.','Nel seminterrato del cottage a nord-est c’è una coltivazione sotto le lampade (53 piante nei file di gioco).']],sb:['Sunny Beach',['Grand Hotel: magazzino segreto con keycard, piante rare. Anche bigiotteria e gioielli.','Farmacia e negozio di elettronica di Sunny Beach, minimarket.']],ps:['Palmside',['Nessun dato verificato sulle piante qui: metti un segnaposto se ne trovi.']],dt:['Downtown',['Armeria nel sud di Downtown: uno dei posti più frequenti per le piante.','Farmacia, negozio di elettronica e distributore di Downtown, minimarket (nord e centro).']]},
+foot:'Sito fan del team Aventus, non affiliato a Kefir. Suggerimenti sui quartieri dalle wiki dei fan (robrun.pro, robrunstatus.com, tposegaming.com, timesaver.gg), dicembre 2026. Mappa: screenshot dal gioco ROB RUN © Kefir.',ago:{m:'min fa',h:'h fa',d:'g fa',now:'adesso'}},
+en:{title:'Looty Bay map',sub:'Tap the “i” of a district to see where bushes and loot turn up most there. Add your own pins: in a team room everyone sees them.',add:'Add pin',adding:'Tap the map where the pin should go',solo:'Pins are saved only in this browser. Join a room on the Team page to share them.',shared:'Pins are shared with the room',t:{g:'Uncommon bush',p:'Epic bush',y:'Legendary bush',loot:'Loot',safe:'Safe / key',danger:'Danger',note:'Note'},newT:'New pin',note:'Note (optional)',save:'Save',cancel:'Cancel',del:'Delete pin',by:'Placed by',list:'Pins',empty:'No pins yet. Press “Add pin”.',
+gen:'Where to look for bushes',genL:['Most often in the four gun stores on the map.','Also: Equipment Store (East and West), Rusty’s Burgers café, Reef and Seasons hotels.','Rare (Epic and Legendary) ones are in keycard rooms: Cottage No. 3 in Loraine Hills and the Grand Hotel secret warehouse.','The server decides where a bush spawns: if a spot is empty, move on to the next.'],genS:'Per fan wikis, the game publishes no exact coordinates. Pin what you find so the map gets more precise.',
+d:{lh:['Loraine Hills',['Cottage No. 3: keycard room with rare bushes.','In the basement of the north-east cottage there is a grow op under lamps (53 plants in the game files).']],sb:['Sunny Beach',['Grand Hotel: secret keycard warehouse with rare bushes. Costume jewelry and jewelry there too.','Sunny Beach pharmacy and electronics store, convenience store.']],ps:['Palmside',['No verified bush data here — add a pin if you find one.']],dt:['Downtown',['The gun shop in south Downtown is one of the most frequent bush spots.','Downtown pharmacy, electronics store and gas station, convenience stores (north and center).']]},
+foot:'Fan site for team Aventus, not affiliated with Kefir. District hints from fan wikis (robrun.pro, robrunstatus.com, tposegaming.com, timesaver.gg), December 2026. Map: screenshot from ROB RUN © Kefir.',ago:{m:'min ago',h:'h ago',d:'d ago',now:'just now'}}};
+const CM=window.COMMON,T=CM.team,$=id=>document.getElementById(id),esc=CM.esc;
+let tx=L[CM.lang],zoom=1,adding=false,draft=null,draftType='g',sel=null,dist=null,roomPins=[];
+let show={};Object.keys(TYPES).forEach(k=>show[k]=true);
+let local=[];try{local=JSON.parse(CM.get('rr-pins')||'[]')}catch(e){}
+const pins=()=>T.room?roomPins:local;
+const saveLocal=()=>CM.put('rr-pins',JSON.stringify(local));
+const ago=at=>{const s=(Date.now()-at)/1000;return s<60?tx.ago.now:s<3600?Math.floor(s/60)+' '+tx.ago.m:s<86400?Math.floor(s/3600)+' '+tx.ago.h:Math.floor(s/86400)+' '+tx.ago.d};
+function drawBar(){
+  $('addMode').textContent=tx.add;$('addMode').setAttribute('aria-pressed',adding);
+  $('filters').innerHTML=Object.keys(TYPES).map(k=>`<button class="pill" data-f="${k}" aria-pressed="${show[k]}"><i class="sw" style="background:${TYPES[k]};${k==='note'?'border:1px solid #888':''}"></i>${tx.t[k]}</button>`).join('');
+}
+function drawMap(){
+  const inner=$('inner');inner.style.width=(zoom*100)+'%';inner.classList.toggle('adding',adding);
+  inner.querySelectorAll('.pin,.dist').forEach(e=>e.remove());
+  let h=Object.entries(DIST).map(([k,[x,y]])=>`<button class="dist" data-d="${k}" style="left:${x}%;top:${y}%" aria-pressed="${dist===k}" aria-label="${esc(tx.d[k][0])}">i</button>`).join('');
+  h+=pins().filter(p=>show[p.type]&&TYPES[p.type]).map(p=>`<button class="pin${sel===p.id?' sel':''}" data-p="${esc(p.id)}" style="left:${+p.x}%;top:${+p.y}%" aria-label="${esc(tx.t[p.type])}">${pinSvg(p.type)}</button>`).join('');
+  if(draft)h+=`<span class="pin ghost" style="left:${draft.x}%;top:${draft.y}%">${pinSvg(draftType)}</span>`;
+  inner.insertAdjacentHTML('beforeend',h);
+  $('modeLine').textContent=adding?tx.adding:(T.room?tx.shared:tx.solo);
+}
+function drawPanel(){
+  const P=$('panel');
+  if(draft){P.innerHTML=`<h2>${tx.newT}</h2><div class="types">${Object.keys(TYPES).map(k=>`<button data-ty="${k}" aria-pressed="${draftType===k}"><i class="sw" style="background:${TYPES[k]};${k==='note'?'border:1px solid #888':''}"></i>${tx.t[k]}</button>`).join('')}</div><textarea id="nt" maxlength="140" placeholder="${esc(tx.note)}"></textarea><div class="btns"><button class="btn" id="ok">${tx.save}</button><button class="btn g" id="no">${tx.cancel}</button></div>`;return}
+  const p=sel&&pins().find(x=>x.id===sel);
+  if(p){const who=p.by?T.memberName(p.by):'';P.innerHTML=`<h2><i class="sw" style="background:${TYPES[p.type]};display:inline-block;vertical-align:middle"></i> ${esc(tx.t[p.type])}</h2>${p.note?`<p>${esc(p.note)}</p>`:''}<p class="mute" style="font-size:14px">${who?esc(tx.by)+': '+esc(who)+' · ':''}${ago(p.at||Date.now())}</p><div class="btns"><button class="btn g" id="delP">${tx.del}</button></div>`;return}
+  if(dist){const [n,l]=tx.d[dist];P.innerHTML=`<h2>${esc(n)}</h2><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>${tx.gen}</h3><ul>${tx.genL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;return}
+  P.innerHTML=`<h2>${tx.gen}</h2><ul>${tx.genL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="src">${tx.genS}</p>`;
+}
+function drawList(){
+  $('listT').textContent=tx.list+' · '+pins().length;
+  const ps=[...pins()].sort((a,b)=>(b.at||0)-(a.at||0));
+  $('plist').innerHTML=ps.length?ps.map(p=>`<li><button data-go="${esc(p.id)}"><i class="sw" style="background:${TYPES[p.type]||'#888'};${p.type==='note'?'border:1px solid #888':''}"></i><span>${esc(tx.t[p.type]||'')}${p.note?' — '+esc(p.note):''}<small>${p.by&&T.memberName(p.by)?esc(T.memberName(p.by))+' · ':''}${ago(p.at||Date.now())}</small></span></button></li>`).join(''):`<li class="mute" style="padding:8px 0">${tx.empty}</li>`;
+}
+function all(){drawBar();drawMap();drawPanel();drawList()}
+function applyLang(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  all();
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('addMode').addEventListener('click',()=>{adding=!adding;if(!adding)draft=null;sel=null;all()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;show[b.dataset.f]=!show[b.dataset.f];drawBar();drawMap()});
+$('zIn').addEventListener('click',()=>{zoom=Math.min(3,+(zoom+0.5).toFixed(1));drawMap()});
+$('zOut').addEventListener('click',()=>{zoom=Math.max(1,+(zoom-0.5).toFixed(1));drawMap()});
+$('inner').addEventListener('click',e=>{
+  const d=e.target.closest('.dist'),p=e.target.closest('.pin');
+  if(d&&!adding){dist=dist===d.dataset.d?null:d.dataset.d;sel=null;drawMap();drawPanel();return}
+  if(p&&!adding){sel=sel===p.dataset.p?null:p.dataset.p;dist=null;drawMap();drawPanel();return}
+  if(!adding)return;
+  const r=$('inner').getBoundingClientRect();
+  draft={x:+((e.clientX-r.left)/r.width*100).toFixed(2),y:+((e.clientY-r.top)/r.height*100).toFixed(2)};
+  drawMap();drawPanel();if(innerWidth<960)$('panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('panel').addEventListener('click',e=>{
+  const ty=e.target.closest('[data-ty]');
+  if(ty){draftType=ty.dataset.ty;drawPanel();drawMap();return}
+  if(e.target.id==='ok'&&draft){
+    const p={x:draft.x,y:draft.y,type:draftType,note:($('nt').value||'').trim().slice(0,140)};
+    if(T.room)T.addPin(p);else{local.push(Object.assign({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now()},p));saveLocal()}
+    draft=null;adding=false;all();return}
+  if(e.target.id==='no'){draft=null;drawMap();drawPanel();return}
+  if(e.target.id==='delP'&&sel){if(T.room)T.delPin(sel);else{local=local.filter(x=>x.id!==sel);saveLocal()}sel=null;all()}
+});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sel=b.dataset.go;dist=null;adding=false;draft=null;all();
+  const el=$('inner').querySelector(`.pin[data-p="${CSS.escape(sel)}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'})});
+T.onPins(list=>{roomPins=list;if(sel&&!pins().some(p=>p.id===sel))sel=null;drawMap();drawList();if(!draft)drawPanel()});
+CM.on('lang',applyLang);CM.on('room',()=>{drawMap();drawList()});
+applyLang();
+}
+</script>
+</body>
+</html>
