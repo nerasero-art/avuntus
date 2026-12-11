@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>О сайте — Aventus</title>
+<meta name="claude:search" content="Страница о фанатском сайте команды Aventus по игре ROB RUN: что умеют разделы коллекций, фермы, карты и команды, как устроен сайт и откуда данные. Внизу форма обратной связи для идей и сообщений об ошибках и почта для связи. Тёмная шапка с логотипом AV, карточки разделов, четыре языка.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="common.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружелюбно и по делу — как записка команды на двери штаба
+   IDEA: паспорт сайта — что внутри, как сделано, куда писать
+   PICTURE: четыре карточки разделов со значками и форма отзыва
+   COLOUR and TYPE: асфальт, красная полоса, синий акцент логотипа; Russo One + Rubik
+   LAYOUT: шапка, карточки разделов, две колонки (как устроен / откуда данные), полоса с формой */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101215);--card:light-dark(#fff,#191c21);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#d5d9df,#2a2f37);--red:#e0242f;--blue:#1e6bff;--ok:#2fae5f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="about">
+
+<style>
+.top{background:#14161a;color:#eef0f3;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:66ch;margin:12px 0 0;color:#b7bdc6;font-size:17px}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+.jump{display:inline-flex;align-items:center;gap:8px;margin-top:18px;min-height:46px;padding:0 20px;border-radius:23px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="lead"></p>
+  <a class="jump" href="#feedback" data-i="jump"></a>
+</div></header>
+
+<style>
+h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+a.card:hover{border-color:var(--red);transform:translateY(-2px)}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.card .ic svg{width:24px;height:24px}
+.card h3{font-size:20px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(20px,4vw,48px)}
+.cols ul{margin:0;padding-left:20px}.cols li{margin:6px 0}
+.note{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:16px 0 0;color:var(--mute);font-size:15px}
+</style>
+<main>
+  <section class="band"><div class="wrap">
+    <h2 data-i="whatT"></h2>
+    <div class="cards" id="cards"></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap cols">
+    <div><h2 data-i="howT"></h2><ul id="how"></ul></div>
+    <div><h2 data-i="dataT"></h2><ul id="data"></ul><p class="note" data-i="dataN"></p></div>
+  </div></section>
+</main>
+
+<style>
+.fb{background:#14161a;color:#eef0f3}
+.fb .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(20px,4vw,56px);align-items:start}
+.fb p{color:#b7bdc6}
+.mail{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:12px 16px;border-radius:12px;background:#1e2127;color:#fff;text-decoration:none;font-weight:500;word-break:break-all}
+.mail svg{width:22px;height:22px;flex:none;color:#5c9bff}
+form{background:#1e2127;border:1px solid #2f343d;border-radius:16px;padding:clamp(16px,3vw,24px)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #3a3f48;background:none;color:#eef0f3;cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef0f3;color:#14161a;border-color:#eef0f3}
+label.f{display:block;margin:10px 0}
+label.f span{display:block;font-size:14px;color:#9aa1ac;margin-bottom:4px}
+.t{width:100%;min-height:46px;padding:10px 14px;font-size:16px;border-radius:10px;border:1px solid #3a3f48;background:#14161a;color:#eef0f3}
+textarea.t{min-height:130px;resize:vertical;line-height:1.5}
+.cnt{font-size:12px;color:#9aa1ac;text-align:right}
+.send{min-height:48px;padding:0 24px;border-radius:24px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
+.send:disabled{opacity:.5;cursor:default}
+.res{margin-top:12px;font-size:15px;min-height:1.5em}
+.res.ok{color:#5fd68a}.res.err{color:#ff7a80}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{font-size:14px}
+</style>
+<style>
+.don{background:linear-gradient(135deg,#0d1f4a,#14161a 70%);color:#eef0f3;border-top:1px solid #23304d}
+.don .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(20px,4vw,48px);align-items:center}
+.don p{color:#b7bdc6;margin:8px 0 0}
+.heart{width:52px;height:52px;border-radius:14px;background:#e0242f;display:grid;place-items:center;margin-bottom:14px}
+.heart svg{width:28px;height:28px;color:#fff}
+.dbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.dbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 6px 18px #0005;transition:transform .15s}
+.dbtn:hover{transform:translateY(-2px)}
+.dbtn span{font-size:20px}
+.dsafe{font-size:13px;color:#8d95a3;margin-top:12px}
+.iban{margin-top:12px;background:#1a2133;border:1px solid #2c3a5c;border-radius:14px;padding:14px 16px}
+.iban h3{font-size:16px;margin-bottom:8px;color:#cfd6e4}
+.irow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #2a3450}
+.irow:first-of-type{border-top:0}
+.irow small{display:block;font-size:12px;color:#8d95a3}
+.irow b{font:600 clamp(14px,2.6vw,17px)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;word-break:normal;overflow-wrap:break-word;color:#fff}
+.cp{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #3a4a70;background:none;color:#eef0f3;cursor:pointer;font-size:14px}
+.cp.ok{background:#2fae5f;border-color:#2fae5f}
+</style>
+<section class="band don hide" id="donate"><div class="wrap">
+  <div>
+    <div class="heart"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
+    <h2 data-i="donT"></h2>
+    <p data-i="donP"></p>
+  </div>
+  <div><div class="dbtns" id="dbtns"></div><div class="iban hide" id="ibanBox"></div><p class="dsafe" data-i="donN"></p></div>
+</div></section>
+
+<section class="band fb" id="feedback"><div class="wrap">
+  <div>
+    <h2 data-i="fbT"></h2>
+    <p data-i="fbP"></p>
+    <div id="mailBox" class="hide"><p data-i="mailP" style="margin-bottom:4px"></p><a class="mail" id="mail" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span id="mailT"></span></a></div>
+  </div>
+  <form id="form" novalidate>
+    <div class="seg" id="kind" role="group"><button type="button" data-k="idea" aria-pressed="true" data-i="kIdea"></button><button type="button" data-k="bug" aria-pressed="false" data-i="kBug"></button><button type="button" data-k="other" aria-pressed="false" data-i="kOther"></button></div>
+    <label class="f"><span data-i="msgL"></span><textarea class="t" id="msg" maxlength="2000" required></textarea><div class="cnt" id="cnt">0 / 2000</div></label>
+    <label class="f"><span data-i="nickL"></span><input class="t" id="nick" maxlength="40" autocomplete="nickname"></label>
+    <label class="f"><span data-i="contactL"></span><input class="t" id="contact" maxlength="100"></label>
+    <label class="hp" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
+    <button class="send" id="send" type="submit" data-i="send"></button>
+    <div class="res" id="res" role="status"></div>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap mute" data-i="foot"></div></footer>
+
+<script>
+{
+const IC={col:['#4f9d5b','<path d="M4 7h16v13H4zM9 7V4h6v3M9 12h6"/>'],farm:['#2fae5f','<path d="M12 20v-8M12 12c-4 0-6-3-6-6 4 0 6 3 6 6zM12 12c4 0 6-3 6-6-4 0-6 3-6 6zM6 20h12"/>'],map:['#2a7bd6','<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'],team:['#e0242f','<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 2 6 5"/>']};
+const L={
+ru:{ibT:'Банковский перевод (IBAN)',ibH:'Получатель',ibB:'BIC/SWIFT',cp:'Копировать',cpd:'Скопировано',ibC:'В назначении можно написать: «Донат Aventus»',donT:'Поддержать проект',donP:'Сайт бесплатный и без рекламы. Если он вам помогает, можете поддержать его развитие — любая сумма в радость.',donN:'Оплата проходит на сайте выбранного сервиса: данные вашей карты мы не видим.',title:'О сайте',lead:'Это фанатский сайт команды Aventus. Здесь собраны инструменты для ROB RUN, которые помогают нам грабить с умом: что собирать, где искать, сколько заработать и как не потерять друг друга до вайпа. Раздел Dota 2 в разработке.',jump:'Написать нам',whatT:'Что есть на сайте',
+c:{col:['Коллекции','Все 34 набора стола коллекций с иконками, где купить или найти каждый предмет и сколько приносит ящик.'],farm:['Ферма','Столы с кустами и улучшениями, таймер до урожая и доход за цикл, в час и за сутки.'],map:['Карта','Карта Looty Bay с подсказками по районам и метками команды: кусты, лут, сейфы, опасные места.'],team:['Команда','Регистрация, комнаты с кодом-паролем, общий прогресс для всех участников и таймер вайпа.']},
+howT:'Как устроен сайт',how:['Работает на телефоне и компьютере, на четырёх языках: русском, украинском, итальянском и английском.','Без регистрации всё хранится в вашем браузере. В комнате команды галочки, фермы, метки и таймер вайпа общие.','Сайт размещён на GitHub Pages, общий режим и сообщения работают через Firebase.','Пароль комнаты — случайный код. Создатель может сменить его в любой момент, и посторонних выкинет.'],
+dataT:'Откуда данные',data:['Списки коллекций, цены и места — из фанатских вики по ROB RUN (robrun-wiki.com, robrun.pro, wikily.gg и другие).','Время роста кустов и действие улучшений — из файлов игры и замеров игроков. Где источники расходятся, это сказано на странице.','Шансы выпадения редких предметов игра хранит на сервере — точных процентов нет ни у кого, и мы их не выдумываем.'],dataN:'Игра в раннем доступе и часто обновляется. Если цифра устарела — напишите нам через форму ниже.',
+fbT:'Обратная связь',fbP:'Нашли ошибку, не хватает предмета или есть идея для новой страницы? Напишите — сообщение увидит только команда сайта. Регистрация не нужна.',mailP:'Или напишите на почту:',kIdea:'Идея',kBug:'Ошибка',kOther:'Другое',msgL:'Сообщение',nickL:'Ваш ник (необязательно)',contactL:'Как с вами связаться (необязательно): Discord, Telegram или почта',send:'Отправить',sending:'Отправляем…',ok:'Спасибо! Сообщение отправлено.',empty:'Напишите сообщение.',wait:'Подождите немного перед следующим сообщением.',noteam:'Отправка пока не подключена. Напишите на почту, если она указана.',err:'Не получилось отправить. Попробуйте ещё раз чуть позже.',foot:'Фанатский сайт команды Aventus, не связан с Kefir и Valve. ROB RUN © Kefir, Dota 2 © Valve. Обновлено: декабрь 2026.'},
+uk:{ibT:'Банківський переказ (IBAN)',ibH:'Отримувач',ibB:'BIC/SWIFT',cp:'Копіювати',cpd:'Скопійовано',ibC:'У призначенні можна написати: «Донат Aventus»',donT:'Підтримати проєкт',donP:'Сайт безкоштовний і без реклами. Якщо він вам допомагає, можете підтримати його розвиток — будь-яка сума в радість.',donN:'Оплата проходить на сайті вибраного сервісу: дані вашої картки ми не бачимо.',title:'Про сайт',lead:'Це фанатський сайт команди Aventus. Тут зібрані інструменти для ROB RUN, які допомагають нам грабувати з розумом: що збирати, де шукати, скільки заробити і як не загубити одне одного до вайпу. Розділ Dota 2 у розробці.',jump:'Написати нам',whatT:'Що є на сайті',
+c:{col:['Колекції','Усі 34 набори столу колекцій з іконками, де купити або знайти кожен предмет і скільки приносить ящик.'],farm:['Ферма','Столи з кущами й покращеннями, таймер до врожаю і дохід за цикл, за годину й за добу.'],map:['Мапа','Мапа Looty Bay з підказками по районах і мітками команди: кущі, лут, сейфи, небезпечні місця.'],team:['Команда','Реєстрація, кімнати з кодом-паролем, спільний прогрес для всіх учасників і таймер вайпу.']},
+howT:'Як влаштований сайт',how:['Працює на телефоні й комп’ютері, чотирма мовами: російською, українською, італійською та англійською.','Без реєстрації все зберігається у вашому браузері. У кімнаті команди позначки, ферми, мітки й таймер вайпу спільні.','Сайт розміщено на GitHub Pages, спільний режим і повідомлення працюють через Firebase.','Пароль кімнати — випадковий код. Творець може змінити його будь-коли, і сторонніх викине.'],
+dataT:'Звідки дані',data:['Списки колекцій, ціни й місця — з фанатських вікі по ROB RUN (robrun-wiki.com, robrun.pro, wikily.gg та інші).','Час росту кущів і дія покращень — з файлів гри й замірів гравців. Де джерела розходяться, це сказано на сторінці.','Шанси випадіння рідкісних предметів гра зберігає на сервері — точних відсотків немає ні в кого, і ми їх не вигадуємо.'],dataN:'Гра в ранньому доступі й часто оновлюється. Якщо цифра застаріла — напишіть нам через форму нижче.',
+fbT:'Зворотний зв’язок',fbP:'Знайшли помилку, бракує предмета чи є ідея для нової сторінки? Напишіть — повідомлення побачить лише команда сайту. Реєстрація не потрібна.',mailP:'Або напишіть на пошту:',kIdea:'Ідея',kBug:'Помилка',kOther:'Інше',msgL:'Повідомлення',nickL:'Ваш нік (необов’язково)',contactL:'Як з вами зв’язатися (необов’язково): Discord, Telegram або пошта',send:'Надіслати',sending:'Надсилаємо…',ok:'Дякуємо! Повідомлення надіслано.',empty:'Напишіть повідомлення.',wait:'Зачекайте трохи перед наступним повідомленням.',noteam:'Надсилання поки не підключено. Напишіть на пошту, якщо її вказано.',err:'Не вдалося надіслати. Спробуйте ще раз трохи пізніше.',foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir і Valve. ROB RUN © Kefir, Dota 2 © Valve. Оновлено: грудень 2026.'},
+it:{ibT:'Bonifico bancario (IBAN)',ibH:'Intestatario',ibB:'BIC/SWIFT',cp:'Copia',cpd:'Copiato',ibC:'Nella causale puoi scrivere: «Donazione Aventus»',donT:'Sostieni il progetto',donP:'Il sito è gratuito e senza pubblicità. Se ti è utile, puoi sostenerne lo sviluppo: ogni donazione fa piacere.',donN:'Il pagamento avviene sul sito del servizio scelto: non vediamo i dati della tua carta.',title:'Info sul sito',lead:'Questo è il sito fan del team Aventus. Qui ci sono gli strumenti per ROB RUN che ci aiutano a rapinare con la testa: cosa raccogliere, dove cercare, quanto guadagnare e come non perderci prima del wipe. La sezione Dota 2 è in sviluppo.',jump:'Scrivici',whatT:'Cosa c’è sul sito',
+c:{col:['Collezioni','Tutti i 34 set del tavolo collezioni con icone, dove comprare o trovare ogni oggetto e quanto rende la cassa.'],farm:['Fattoria','Tavoli con piante e upgrade, timer al raccolto e guadagno per ciclo, all’ora e al giorno.'],map:['Mappa','Mappa di Looty Bay con suggerimenti per quartiere e segnaposto del team: piante, loot, casseforti, zone pericolose.'],team:['Team','Registrazione, stanze con codice-password, progressi condivisi per tutti i membri e timer del wipe.']},
+howT:'Come funziona il sito',how:['Funziona su telefono e computer, in quattro lingue: russo, ucraino, italiano e inglese.','Senza registrazione tutto resta nel tuo browser. Nella stanza del team spunte, fattorie, segnaposto e timer del wipe sono condivisi.','Il sito è su GitHub Pages; la modalità condivisa e i messaggi passano da Firebase.','La password della stanza è un codice casuale. Il creatore può cambiarlo quando vuole ed espellere gli estranei.'],
+dataT:'Da dove vengono i dati',data:['Elenchi delle collezioni, prezzi e luoghi dalle wiki dei fan di ROB RUN (robrun-wiki.com, robrun.pro, wikily.gg e altre).','Tempo di crescita delle piante ed effetto degli upgrade dai file di gioco e dalle misure dei giocatori. Dove le fonti divergono, la pagina lo dice.','Le probabilità degli oggetti rari sono sul server del gioco: nessuno ha percentuali esatte e noi non le inventiamo.'],dataN:'Il gioco è in accesso anticipato e cambia spesso. Se un numero è vecchio, scrivici con il modulo qui sotto.',
+fbT:'Feedback',fbP:'Hai trovato un errore, manca un oggetto o hai un’idea per una nuova pagina? Scrivici: il messaggio lo vede solo il team del sito. Non serve registrarsi.',mailP:'Oppure scrivi all’email:',kIdea:'Idea',kBug:'Errore',kOther:'Altro',msgL:'Messaggio',nickL:'Il tuo nick (facoltativo)',contactL:'Come contattarti (facoltativo): Discord, Telegram o email',send:'Invia',sending:'Invio…',ok:'Grazie! Messaggio inviato.',empty:'Scrivi un messaggio.',wait:'Aspetta un attimo prima del prossimo messaggio.',noteam:'L’invio non è ancora attivo. Scrivi all’email, se è indicata.',err:'Invio non riuscito. Riprova tra poco.',foot:'Sito fan del team Aventus, non affiliato a Kefir e Valve. ROB RUN © Kefir, Dota 2 © Valve. Aggiornato: dicembre 2026.'},
+en:{ibT:'Bank transfer (IBAN)',ibH:'Account holder',ibB:'BIC/SWIFT',cp:'Copy',cpd:'Copied',ibC:'You can use the reference: “Aventus donation”',donT:'Support the project',donP:'The site is free and ad-free. If it helps you, you can support its development — any amount is appreciated.',donN:'Payment happens on the chosen service’s site: we never see your card details.',title:'About',lead:'This is the fan site of team Aventus. It gathers ROB RUN tools that help us rob smart: what to collect, where to look, how much to earn and how not to lose each other before the wipe. The Dota 2 section is in development.',jump:'Write to us',whatT:'What’s on the site',
+c:{col:['Collections','All 34 Collection Table sets with icons, where to buy or find each item and what the crate pays.'],farm:['Farm','Tables with bushes and upgrades, a timer to harvest and income per cycle, per hour and per day.'],map:['Map','Looty Bay map with district hints and team pins: bushes, loot, safes, danger spots.'],team:['Team','Sign-up, rooms with a code-password, shared progress for every member and a wipe timer.']},
+howT:'How the site works',how:['Works on phones and computers, in four languages: Russian, Ukrainian, Italian and English.','Without signing up everything stays in your browser. In a team room ticks, farms, pins and the wipe timer are shared.','The site is hosted on GitHub Pages; team mode and messages run on Firebase.','A room password is a random code. The owner can change it any time and remove outsiders.'],
+dataT:'Where the data comes from',data:['Collection lists, prices and places come from ROB RUN fan wikis (robrun-wiki.com, robrun.pro, wikily.gg and others).','Bush grow time and upgrade effects come from the game files and player timings. Where sources disagree, the page says so.','Rare item drop chances live on the game server — nobody has exact percentages, and we don’t make them up.'],dataN:'The game is in early access and changes often. If a number is out of date, tell us with the form below.',
+fbT:'Feedback',fbP:'Found a mistake, missing an item or have an idea for a new page? Write to us — only the site team sees your message. No sign-up needed.',mailP:'Or email us:',kIdea:'Idea',kBug:'Bug',kOther:'Other',msgL:'Message',nickL:'Your nick (optional)',contactL:'How to reach you (optional): Discord, Telegram or email',send:'Send',sending:'Sending…',ok:'Thanks! Your message was sent.',empty:'Write a message.',wait:'Wait a moment before sending another message.',noteam:'Sending isn’t connected yet. Use the email if one is shown.',err:'Couldn’t send. Try again a bit later.',foot:'Fan site for team Aventus, not affiliated with Kefir or Valve. ROB RUN © Kefir, Dota 2 © Valve. Updated: December 2026.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc;
+const HREF={col:'collections.html',farm:'farm.html',map:'map.html',team:'team.html'};
+let tx=L[CM.lang],kind='idea',last=0;
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('cards').innerHTML=Object.entries(tx.c).map(([k,[h,p]])=>`<a class="card" href="${HREF[k]}"><span class="ic" style="background:${IC[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k][1]}</svg></span><h3>${esc(h)}</h3><p>${esc(p)}</p></a>`).join('');
+  $('how').innerHTML=tx.how.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('data').innerHTML=tx.data.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('res').textContent='';$('res').className='res';
+  if(typeof drawIban==='function')drawIban();
+}
+const DC=[[/paypal/,'#0070ba'],[/ko-fi/,'#ff5e5b'],[/buymeacoffee/,'#d99a00'],[/monobank/,'#1f1f1f'],[/revolut/,'#191c1f'],[/satispay/,'#ef373e'],[/patreon/,'#f96854'],[/donationalerts/,'#f57d07'],[/streamlabs/,'#31c3a2']];
+const dons=(Array.isArray(window.DONATE)?window.DONATE:[]).filter(d=>d&&typeof d.url==='string'&&/^https:\/\/[^\s"<>]+$/.test(d.url)).slice(0,8);
+if(dons.length){$('donate').classList.remove('hide');$('dbtns').innerHTML=dons.map(d=>{let c='#1e6bff';for(const [re,col] of DC)if(re.test(d.url.toLowerCase())){c=col;break}return `<a class="dbtn" href="${esc(d.url)}" target="_blank" rel="noopener" style="background:${c}">${esc(d.name||'Donate')}<span aria-hidden="true">→</span></a>`}).join('')}
+const IB=window.IBAN||{};
+const ibanOk=v=>{const x=String(v||'').replace(/\s+/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(x))return '';const r=x.slice(4)+x.slice(0,4);let m=0;for(const c of r){const d=parseInt(c,36);m=(d>9?(m*100+d):(m*10+d))%97}return m===1?x:''};
+const ibv=ibanOk(IB.iban);
+function drawIban(){
+  if(!ibv)return;const t=tx,rows=[['IBAN',ibv.replace(/(.{4})/g,'$1 ').trim(),ibv]];
+  if(IB.holder)rows.push([t.ibH,IB.holder,IB.holder]);if(IB.bic)rows.push([t.ibB,IB.bic,IB.bic]);
+  $('ibanBox').innerHTML=`<h3>${esc(t.ibT)}</h3>`+rows.map((r,i)=>`<div class="irow"><div><small>${esc(r[0])}</small><b>${esc(r[1])}</b></div><button class="cp" type="button" data-cp="${i}">${esc(t.cp)}</button></div>`).join('')+`<p class="dsafe" style="margin:8px 0 0">${esc(t.ibC)}</p>`;
+  $('ibanBox').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(rows[+b.dataset.cp][2]);b.textContent=tx.cpd;b.classList.add('ok');setTimeout(()=>{b.textContent=tx.cp;b.classList.remove('ok')},1500)}catch(err){}};
+}
+if(ibv){$('donate').classList.remove('hide');$('ibanBox').classList.remove('hide')}
+const em=window.CONTACT_EMAIL;
+if(em&&/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(em)){$('mailBox').classList.remove('hide');$('mailT').textContent=em;$('mail').href='mailto:'+em}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;$('kind').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('msg').addEventListener('input',()=>$('cnt').textContent=$('msg').value.length+' / 2000');
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();const r=$('res'),btn=$('send');
+  const msg=$('msg').value.trim();
+  if($('website').value){r.className='res ok';r.textContent=tx.ok;return}
+  if(!msg){r.className='res err';r.textContent=tx.empty;$('msg').focus();return}
+  if(Date.now()-last<30000){r.className='res err';r.textContent=tx.wait;return}
+  btn.disabled=true;btn.textContent=tx.sending;r.textContent='';r.className='res';
+  try{
+    await CM.team.sendFeedback({msg,nick:$('nick').value.trim(),contact:$('contact').value.trim(),kind,page:'about'});
+    last=Date.now();r.className='res ok';r.textContent=tx.ok;$('msg').value='';$('cnt').textContent='0 / 2000';
+  }catch(err){r.className='res err';r.textContent=(err&&err.message==='noteam')?tx.noteam:tx.err}
+  finally{btn.disabled=false;btn.textContent=tx.send}
+});
+CM.on('lang',apply);
+apply();
+}
+</script>
+</body>
+</html>

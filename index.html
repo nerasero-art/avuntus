@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Вступна сторінка сайту ігрової команди Aventus: великий логотип AV із синім світінням, привітання і вибір гри з двох карток. ROB RUN веде до трекера колекцій, ферми, карти й командних кімнат, Dota 2 показує, що розділ у розробці. Темна сторінка, працює на телефоні й комп’ютері, мови: російська, українська, італійська, англійська.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +67,11 @@ button{font:inherit;color:inherit}
 .game.off .cover{filter:grayscale(.35)}
 .msg{grid-column:1/-1;margin:0;padding:14px 18px;border-radius:12px;background:#12161d;border:1px solid var(--line);color:var(--ink);text-align:center}
 .msg[hidden]{display:none}
+footer .about{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-bottom:10px;border-radius:22px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+footer .about:hover{border-color:var(--blue)}
+.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:6px}
+footer .about.don{border-color:#e0242f}
+footer .about[hidden]{display:none}
 footer{margin-top:auto;padding-top:clamp(24px,5vh,56px);text-align:center;color:#5b616b;font-size:13px}
 </style>
   <main class="games">
@@ -79,28 +85,29 @@ footer{margin-top:auto;padding-top:clamp(24px,5vh,56px);text-align:center;color:
     </a>
     <p class="msg" id="msg" hidden role="status"></p>
   </main>
-  <footer id="foot"></footer>
+  <footer><div class="flinks"><a href="about.html" id="about" class="about"></a><a href="about.html#donate" id="donL" class="about don" hidden></a></div><div id="foot"></div></footer>
 </div>
 
 <script>
 {
 const L={
-ru:{t:'Aventus — сайт команды',h1:'Добро пожаловать на сайт команды <b>Aventus</b>',pick:'Выберите игру, которая вам нужна',soon:'В разработке',ready:'Готово',dotaP:'Раздел скоро появится',rrP:'Коллекции, ферма, карта и командные комнаты',msg:'Раздел Dota 2 сейчас в разработке. Загляните позже!',foot:'Фанатский сайт команды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-uk:{t:'Aventus — сайт команди',h1:'Ласкаво просимо на сайт команди <b>Aventus</b>',pick:'Виберіть гру, яка вам потрібна',soon:'У розробці',ready:'Готово',dotaP:'Розділ скоро з’явиться',rrP:'Колекції, ферма, мапа й командні кімнати',msg:'Розділ Dota 2 зараз у розробці. Загляньте пізніше!',foot:'Фанатський сайт команди Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-it:{t:'Aventus — sito del team',h1:'Benvenuti sul sito del team <b>Aventus</b>',pick:'Scegli il gioco che ti serve',soon:'In sviluppo',ready:'Pronto',dotaP:'La sezione arriverà presto',rrP:'Collezioni, fattoria, mappa e stanze del team',msg:'La sezione Dota 2 è in sviluppo. Torna più tardi!',foot:'Sito fan del team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-en:{t:'Aventus — team site',h1:'Welcome to the <b>Aventus</b> team site',pick:'Choose the game you need',soon:'In development',ready:'Ready',dotaP:'This section is coming soon',rrP:'Collections, farm, map and team rooms',msg:'The Dota 2 section is in development. Check back later!',foot:'Fan site for team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'}};
+ru:{donL:'Поддержать проект',about:'О сайте и обратная связь',t:'Aventus — сайт команды',h1:'Добро пожаловать на сайт команды <b>Aventus</b>',pick:'Выберите игру, которая вам нужна',soon:'В разработке',ready:'Готово',dotaP:'Раздел скоро появится',rrP:'Коллекции, ферма, карта и командные комнаты',msg:'Раздел Dota 2 сейчас в разработке. Загляните позже!',foot:'Фанатский сайт команды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
+uk:{donL:'Підтримати проєкт',about:'Про сайт і зворотний зв’язок',t:'Aventus — сайт команди',h1:'Ласкаво просимо на сайт команди <b>Aventus</b>',pick:'Виберіть гру, яка вам потрібна',soon:'У розробці',ready:'Готово',dotaP:'Розділ скоро з’явиться',rrP:'Колекції, ферма, мапа й командні кімнати',msg:'Розділ Dota 2 зараз у розробці. Загляньте пізніше!',foot:'Фанатський сайт команди Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
+it:{donL:'Sostieni il progetto',about:'Info sul sito e feedback',t:'Aventus — sito del team',h1:'Benvenuti sul sito del team <b>Aventus</b>',pick:'Scegli il gioco che ti serve',soon:'In sviluppo',ready:'Pronto',dotaP:'La sezione arriverà presto',rrP:'Collezioni, fattoria, mappa e stanze del team',msg:'La sezione Dota 2 è in sviluppo. Torna più tardi!',foot:'Sito fan del team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
+en:{donL:'Support the project',about:'About the site and feedback',t:'Aventus — team site',h1:'Welcome to the <b>Aventus</b> team site',pick:'Choose the game you need',soon:'In development',ready:'Ready',dotaP:'This section is coming soon',rrP:'Collections, farm, map and team rooms',msg:'The Dota 2 section is in development. Check back later!',foot:'Fan site for team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const $=id=>document.getElementById(id);
 let lang=get('rr-lang');if(!L[lang])lang=({ru:'ru',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'uk');
 function apply(){
   const t=L[lang];document.documentElement.lang=lang;document.title=t.t;
-  $('h1').innerHTML=t.h1;['pick','soon','ready','dotaP','rrP','foot'].forEach(k=>$(k).textContent=t[k]);
+  $('h1').innerHTML=t.h1;['pick','soon','ready','dotaP','rrP','foot','about','donL'].forEach(k=>$(k).textContent=t[k]);
   if(!$('msg').hidden)$('msg').textContent=t.msg;
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
 }
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;put('rr-lang',lang);apply()});
 $('dota').addEventListener('click',()=>{const m=$('msg');m.hidden=false;m.textContent=L[lang].msg;m.scrollIntoView({behavior:'smooth',block:'nearest'})});
+if((Array.isArray(window.DONATE)&&window.DONATE.some(d=>d&&/^https:\/\//.test(d.url||'')))||(window.IBAN&&window.IBAN.iban))$('donL').hidden=false;
 apply();
 }
 </script>

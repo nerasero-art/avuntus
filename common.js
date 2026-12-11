@@ -2,10 +2,10 @@
    Команда работает через Firebase (config.js). Без него всё хранится в браузере. */
 (function(){
 const C={
-ru:{col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
-uk:{col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
-it:{col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
-en:{col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
+ru:{about:'О сайте',col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
+uk:{about:'Про сайт',col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
+it:{about:'Info',col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
+en:{about:'About',col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -46,7 +46,7 @@ function drawNav(){
   const at=wipe.at(),left=at?(at-Date.now())/1000:null;
   const wtxt=at==null?t.wipeNo:left<=0?t.wipeDone:`${t.wipeIn} <b>${fmtLeft(left)}</b>`;
   const tm=team.room?esc(team.room.name||team.room.code):t.solo;
-  nav.innerHTML=[['col','collections.html'],['farm','farm.html'],['map','map.html'],['team','team.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+
+  nav.innerHTML=[['col','collections.html'],['farm','farm.html'],['map','map.html'],['team','team.html'],['about','about.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+
    `<a class="chip${left!=null&&left<86400?' warn':''}" href="team.html#wipe">${wtxt}</a><a class="chip${team.room?' on':''}" href="team.html"><i></i>${tm}</a>`;
 }
 setInterval(drawNav,30000);
@@ -128,6 +128,9 @@ Object.assign(team,{
   onPins(cb){pinCbs.push(cb)},
   addPin(p){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).collection('pins').add(Object.assign({},p,{by:team.user.uid,at:Date.now()}))},
   delPin(id){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).collection('pins').doc(id).delete()},
+  async sendFeedback(f){await team.ready;if(!team.available)throw new Error('noteam');
+    const s=v=>String(v||'').slice(0,2000);
+    await team._db.collection('feedback').add({msg:s(f.msg),nick:s(f.nick).slice(0,40),kind:s(f.kind).slice(0,10),contact:s(f.contact).slice(0,100),lang:lang,page:s(f.page).slice(0,40),at:Date.now()})},
   memberName(uid){return (roomData&&roomData.members&&roomData.members[uid])||''}
 });
 
