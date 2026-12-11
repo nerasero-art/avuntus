@@ -1,12 +1,8 @@
-// Настройки Firebase для общего прогресса команды.
-// Вставьте сюда объект firebaseConfig из консоли Firebase (см. README.md).
-// Пока здесь null, сайт работает в одиночном режиме: всё хранится в браузере.
-window.FIREBASE_CONFIG = null;
-/* Пример:
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
+  apiKey: "AIzaSyC07Vh8U1LtwZjnps9HMHNeTk-SZO4xl4o",
   authDomain: "aventus-robrun.firebaseapp.com",
   projectId: "aventus-robrun",
-  appId: "1:123:web:abc"
+  storageBucket: "aventus-robrun.firebasestorage.app",
+  messagingSenderId: "926878232635",
+  appId: "1:926878232635:web:ed2adb7d4ec3ea34beac1e"
 };
-*/
