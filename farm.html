@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ферма — команда Aventus</title>
+<meta name="claude:search" content="Калькулятор плантации для игры ROB RUN команды Aventus: фермы со столами по 6 кустов, улучшения вентилятор, насос и УФ-лампа, таймер до созревания и доход за цикл, в час и в день. Кусты и улучшения расставляются вручную, можно завести несколько ферм до 12 столов. Работает на телефоне и компьютере, языки: русский, украинский, итальянский, английский.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="common.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий пульт фермера — коротко, таймеры и деньги крупно
+   IDEA: стол для рассады — шесть горшков в ряд и три слота под оборудование
+   PICTURE: сами столы с кустами и живым таймером
+   COLOUR and TYPE: асфальт и красная полоса как у коллекций, цвета редкости игры; Russo One + Rubik
+   LAYOUT: шапка с итогами, панель фермы и кисти, сетка столов, настройки и пояснения */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101215);--card:light-dark(#fff,#191c21);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#d5d9df,#2a2f37);--red:#e0242f;--g:#4f9d5b;--p:#9a5bd6;--y:#d9a21b;--ok:#2fae5f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="farm">
+
+<style>
+.top{background:#14161a;color:#eef0f3;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.pages{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.pages a{color:#b7bdc6;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:20px;background:#1e2127;min-height:40px;display:inline-flex;align-items:center}
+.pages a[aria-current]{background:var(--red);color:#fff}
+.top h1{font-size:clamp(30px,5.5vw,50px);text-wrap:balance}
+.top p{max-width:68ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.kpi{background:#1e2127;border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:clamp(20px,3vw,26px) "Russo One",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:#9aa1ac}
+.kpi.hot b{color:#5fd68a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div>
+      <nav class="pages" id="pages"></nav>
+      <h1 data-i="title">Ферма команды Aventus</h1>
+    </div>
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="it">IT</button><button data-l="en">EN</button>
+    </div>
+  </div>
+  <p data-i="sub"></p>
+  <div class="kpis">
+    <div class="kpi"><b id="kBush">0</b><span data-i="kBush">кустов на ферме</span></div>
+    <div class="kpi"><b id="kCycle">$0</b><span data-i="kCycle">за один урожай</span></div>
+    <div class="kpi hot"><b id="kHour">$0</b><span data-i="kHour">в час</span></div>
+    <div class="kpi"><b id="kDay">$0</b><span data-i="kDay">за 24 часа</span></div>
+    <div class="kpi"><b id="kNext">—</b><span data-i="kNext">ближайший урожай</span></div>
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.add{border-style:dashed}
+.farms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.sep{flex:1 1 0}
+.brush{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.brush .lbl{font-size:14px;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+</style>
+<nav class="bar"><div class="wrap">
+  <div class="farms" id="farms"></div>
+  <span class="sep"></span>
+  <div class="brush" id="brush"></div>
+</div></nav>
+
+<style>
+.fhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.fname{font:clamp(22px,3.5vw,30px) "Russo One",sans-serif;background:none;border:0;border-bottom:2px dashed var(--line);padding:4px 0;max-width:12em;min-height:44px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.step button{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.step span{min-width:6.5em;text-align:center;font-size:15px}
+.act{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.act.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tbl.ripe{outline:2px solid var(--ok)}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.th h3{font-size:18px}
+.timer{font:20px "Russo One",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timer.ok{color:var(--ok)}.timer.idle{color:var(--mute);font:14px Rubik,sans-serif}
+.bar2{height:5px;background:var(--line)}.bar2 div{height:100%;background:var(--ok);width:0}
+.pots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:12px 12px 6px;background:linear-gradient(transparent 70%,light-dark(#e3e6ea,#23272e) 70%)}
+.pot{aspect-ratio:3/4;border-radius:10px;border:2px dashed var(--line);background:none;cursor:pointer;padding:2px;display:grid;place-items:center;position:relative}
+.pot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0005)}
+.pot.r1{border:2px solid var(--g);background:color-mix(in srgb,var(--g) 12%,transparent)}
+.pot.r2{border:2px solid var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}
+.pot.r3{border:2px solid var(--y);background:color-mix(in srgb,var(--y) 14%,transparent)}
+.pot .plus{color:var(--mute);font-size:22px}
+@media(max-width:380px){.pots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ups{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.up{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;padding:4px 6px}
+.up svg{width:18px;height:18px;flex:none}
+.up[aria-pressed=true]{background:#2a7bd6;border-color:#2a7bd6;color:#fff}
+.up[aria-pressed=true].uv{background:#8b3fd6;border-color:#8b3fd6}
+.up[aria-pressed=true].fan{background:#3b8f6a;border-color:#3b8f6a}
+.tm{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;font-size:14px;color:var(--mute);border-top:1px dashed var(--line)}
+.tm b{color:var(--ink);white-space:nowrap}
+.tb{display:flex;gap:6px;padding:0 12px 12px;margin-top:auto}
+.tb button{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+.tb .go{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}.hide{display:none!important}
+.shared{font-size:14px;color:var(--mute);margin:0 0 12px}
+</style>
+<main class="band"><div class="wrap">
+  <div class="fhead">
+    <input class="fname" id="fname" aria-label="Name">
+    <div class="step"><button id="tMinus" aria-label="−">−</button><span id="tCount"></span><button id="tPlus" aria-label="+">+</button></div>
+    <button class="act" id="startAll"></button>
+    <button class="act ghost" id="delFarm"></button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="sample" data-i="hint"></p>
+</div></main>
+
+<style>
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(20px,4vw,48px)}
+h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row label{flex:1 1 200px}
+.row small{display:block;color:var(--mute);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.seg button{min-height:44px;min-width:48px;padding:0 12px;border:0;background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+.note{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:16px 0}
+</style>
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2 data-i="setT">Настройки расчёта</h2>
+    <div class="row"><label><span data-i="bagsL"></span><small data-i="bagsS"></small></label><div class="seg" id="sBags"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="row"><label><span data-i="notoL"></span><small data-i="notoS"></small></label><div class="seg" id="sNoto"><button data-v="0">0%</button><button data-v="25">+25%</button><button data-v="50">+50%</button></div></div>
+    <div class="row"><label><span data-i="formL"></span><small data-i="formS"></small></label><div class="seg" id="sForm"><button data-v="cut">30</button><button data-v="speed">40</button></div></div>
+    <div class="row"><label><span data-i="bonL"></span><small data-i="bonS"></small></label><div class="seg" id="sBon"><button data-v="0" data-i="no"></button><button data-v="1" data-i="yes"></button></div></div>
+  </div>
+  <div>
+    <h2 data-i="refT">Цены и оборудование</h2>
+    <table><thead><tr><th data-i="rar"></th><th class="r" data-i="grow"></th><th class="r" data-i="mat"></th><th class="r" data-i="bag"></th></tr></thead>
+    <tbody id="prices"></tbody></table>
+    <table style="margin-top:14px"><thead><tr><th data-i="equip"></th><th class="r" data-i="speedH"></th><th class="r" data-i="price"></th></tr></thead>
+    <tbody id="equip"></tbody></table>
+    <p class="note" data-i="srcN"></p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap mute" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const IC={fan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2 5-4 7zM14 12c4 0 7 1 7 4s-5 2-7-4zM12 14c0 4-1 7-4 7s-2-5 4-7zM10 12c-4 0-7-1-7-4s5-2 7 4z"/></svg>',
+pump:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
+uv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M7 13l-1 3M12 13v4M17 13l1 3"/></svg>'};
+const UP={fan:[.12,25000],pump:[.14,70000],uv:[.24,250000]};
+const RAR=[null,{c:'var(--g)',grow:20000,mat:30000,bag:4000},{c:'var(--p)',grow:30000,mat:45000,bag:6000},{c:'var(--y)',grow:40000,mat:60000,bag:8000}];
+const L={
+ru:{emptyRoom:'В комнате пока нет ферм. Создайте первую — её увидит вся команда.',navCol:'Коллекции',navFarm:'Ферма',title:'Ферма команды Aventus',sub:'Расставьте кусты и оборудование на столах, нажмите «Старт» — увидите время до урожая и сколько денег он принесёт. Без команды всё хранится в этом браузере, в комнате команды фермы общие.',kBush:'кустов на ферме',kCycle:'за один урожай',kHour:'в час',kDay:'за 24 часа',kNext:'ближайший урожай',farm:'Ферма',add:'+ Ферма',brush:'Кисть:',r1:'Необычный',r2:'Эпический',r3:'Легендарный',r0:'Убрать',tables:n=>n+' '+(n%10===1&&n%100!==11?'стол':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'стола':'столов'),startAll:'Старт всех столов',del:'Удалить ферму',del2:'Точно удалить?',table:'Стол',idle:'не запущен',ripe:'Созрел!',fan:'Вентилятор',pump:'Насос',uv:'УФ-лампа',cycle:'Урожай',hour:'в час',time:'Цикл',start:'Старт',harvest:'Собрал',fill:'Заполнить',clear:'Очистить',hint:'Выберите кисть вверху и нажимайте на горшки. «Заполнить» ставит кистью все 6 мест стола. Кусты на одном столе растут одновременно; после сбора куст сам начинает новый цикл — жмите «Собрал».',
+setT:'Настройки расчёта',bagsL:'Пакетов с куста',bagsS:'Игра даёт от 2 до 4; 3 — средний вариант',notoL:'Бонус известности',notoS:'Цена пакета у Скупщика растёт с известностью до +50%',formL:'Полное улучшение, минут',formS:'Источники расходятся: игроки засекли 30 мин, по файлам игры — 40',bonL:'Ферма в поселении',bonS:'Строение фермы даёт +1–2 пакета с шансом 50% (≈ +0,75)',no:'Нет',yes:'Да',refT:'Цены и оборудование',rar:'Редкость',grow:'Растущий',mat:'Созревший',bag:'Пакет',equip:'Оборудование',speedH:'Ускорение',price:'Цена',srcN:'Плантация: исследование $150 000 + покупка $100 000, 6 мест под столы. Стол: исследование $30 000 + покупка $40 000, 6 кустов. Без улучшений куст растёт 60 минут, время одинаковое для всех редкостей.',foot:'Фанатская страница команды Aventus, не связана с Kefir. Цифры из фанатских вики (robrun.info, wikily.gg, robruncompanion.com, robrun.pro), декабрь 2026 — могут меняться с патчами. Изображения кустов — из игры ROB RUN © Kefir.',h:'ч',m:'мин',s:'с'},
+uk:{emptyRoom:'У кімнаті поки немає ферм. Створіть першу — її побачить уся команда.',navCol:'Колекції',navFarm:'Ферма',title:'Ферма команди Aventus',sub:'Розставте кущі й обладнання на столах, натисніть «Старт» — побачите час до врожаю і скільки грошей він принесе. Без команди все зберігається в цьому браузері, у кімнаті команди ферми спільні.',kBush:'кущів на фермі',kCycle:'за один урожай',kHour:'за годину',kDay:'за 24 години',kNext:'найближчий урожай',farm:'Ферма',add:'+ Ферма',brush:'Пензель:',r1:'Незвичайний',r2:'Епічний',r3:'Легендарний',r0:'Прибрати',tables:n=>n+' '+(n%10===1&&n%100!==11?'стіл':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'столи':'столів'),startAll:'Старт усіх столів',del:'Видалити ферму',del2:'Точно видалити?',table:'Стіл',idle:'не запущено',ripe:'Дозрів!',fan:'Вентилятор',pump:'Насос',uv:'УФ-лампа',cycle:'Урожай',hour:'за годину',time:'Цикл',start:'Старт',harvest:'Зібрав',fill:'Заповнити',clear:'Очистити',hint:'Оберіть пензель угорі й натискайте на горщики. «Заповнити» ставить пензлем усі 6 місць столу. Кущі на одному столі ростуть одночасно; після збору кущ сам починає новий цикл — тисніть «Зібрав».',
+setT:'Налаштування розрахунку',bagsL:'Пакетів з куща',bagsS:'Гра дає від 2 до 4; 3 — середній варіант',notoL:'Бонус відомості',notoS:'Ціна пакета у Скупника зростає з відомістю до +50%',formL:'Повне покращення, хвилин',formS:'Джерела розходяться: гравці засікли 30 хв, за файлами гри — 40',bonL:'Ферма в поселенні',bonS:'Будівля ферми дає +1–2 пакети з шансом 50% (≈ +0,75)',no:'Ні',yes:'Так',refT:'Ціни та обладнання',rar:'Рідкість',grow:'Зростаючий',mat:'Дозрілий',bag:'Пакет',equip:'Обладнання',speedH:'Прискорення',price:'Ціна',srcN:'Плантація: дослідження $150 000 + купівля $100 000, 6 місць під столи. Стіл: дослідження $30 000 + купівля $40 000, 6 кущів. Без покращень кущ росте 60 хвилин, час однаковий для всіх рідкостей.',foot:'Фанатська сторінка команди Aventus, не пов’язана з Kefir. Цифри з фанатських вікі (robrun.info, wikily.gg, robruncompanion.com, robrun.pro), грудень 2026 — можуть змінюватися з патчами. Зображення кущів — з гри ROB RUN © Kefir.',h:'год',m:'хв',s:'с'},
+it:{emptyRoom:'Nella stanza non ci sono ancora fattorie. Crea la prima: la vedrà tutto il team.',navCol:'Collezioni',navFarm:'Fattoria',title:'Fattoria del team Aventus',sub:'Disponi piante e attrezzatura sui tavoli, premi «Avvia» e vedrai il tempo al raccolto e quanto renderà. Senza team tutto resta in questo browser; nella stanza del team le fattorie sono condivise.',kBush:'piante in fattoria',kCycle:'per raccolto',kHour:'all’ora',kDay:'in 24 ore',kNext:'prossimo raccolto',farm:'Fattoria',add:'+ Fattoria',brush:'Pennello:',r1:'Non comune',r2:'Epica',r3:'Leggendaria',r0:'Togli',tables:n=>n+(n===1?' tavolo':' tavoli'),startAll:'Avvia tutti i tavoli',del:'Elimina fattoria',del2:'Eliminare davvero?',table:'Tavolo',idle:'non avviato',ripe:'Matura!',fan:'Ventilatore',pump:'Pompa',uv:'Lampada UV',cycle:'Raccolto',hour:'all’ora',time:'Ciclo',start:'Avvia',harvest:'Raccolto',fill:'Riempi',clear:'Svuota',hint:'Scegli un pennello in alto e tocca i vasi. «Riempi» mette il pennello in tutti i 6 posti del tavolo. Le piante di un tavolo crescono insieme; dopo il raccolto la pianta ricomincia da sola — premi «Raccolto».',
+setT:'Impostazioni di calcolo',bagsL:'Buste per pianta',bagsS:'Il gioco ne dà da 2 a 4; 3 è la media',notoL:'Bonus notorietà',notoS:'Il prezzo della busta dal Ricettatore sale con la notorietà fino a +50%',formL:'Tutti gli upgrade, minuti',formS:'Le fonti divergono: i giocatori hanno cronometrato 30 min, i file di gioco dicono 40',bonL:'Fattoria nell’insediamento',bonS:'La struttura fattoria dà +1–2 buste con il 50% (≈ +0,75)',no:'No',yes:'Sì',refT:'Prezzi e attrezzatura',rar:'Rarità',grow:'In crescita',mat:'Matura',bag:'Busta',equip:'Attrezzatura',speedH:'Velocità',price:'Prezzo',srcN:'Piantagione: ricerca $150.000 + acquisto $100.000, 6 posti per tavoli. Tavolo: ricerca $30.000 + acquisto $40.000, 6 piante. Senza upgrade una pianta cresce in 60 minuti, uguale per tutte le rarità.',foot:'Pagina fan del team Aventus, non affiliata a Kefir. Dati dalle wiki dei fan (robrun.info, wikily.gg, robruncompanion.com, robrun.pro), dicembre 2026; possono cambiare con le patch. Immagini delle piante dal gioco ROB RUN © Kefir.',h:'h',m:'min',s:'s'},
+en:{emptyRoom:'The room has no farms yet. Create the first one — the whole team will see it.',navCol:'Collections',navFarm:'Farm',title:'Team Aventus farm',sub:'Place bushes and equipment on the tables, press “Start” and see the time to harvest and how much it pays. Without a team everything stays in this browser; in a team room farms are shared.',kBush:'bushes on the farm',kCycle:'per harvest',kHour:'per hour',kDay:'per 24 hours',kNext:'next harvest',farm:'Farm',add:'+ Farm',brush:'Brush:',r1:'Uncommon',r2:'Epic',r3:'Legendary',r0:'Remove',tables:n=>n+(n===1?' table':' tables'),startAll:'Start all tables',del:'Delete farm',del2:'Really delete?',table:'Table',idle:'not started',ripe:'Ripe!',fan:'Fan',pump:'Pump',uv:'UV lamp',cycle:'Harvest',hour:'per hour',time:'Cycle',start:'Start',harvest:'Harvested',fill:'Fill',clear:'Clear',hint:'Pick a brush at the top and tap the pots. “Fill” puts the brush in all 6 spots of a table. Bushes on one table grow together; after harvest a bush starts a new cycle on its own — press “Harvested”.',
+setT:'Calculation settings',bagsL:'Bags per bush',bagsS:'The game gives 2 to 4; 3 is the average',notoL:'Notoriety bonus',notoS:'The Fence pays up to +50% per bag with notoriety',formL:'Fully upgraded, minutes',formS:'Sources disagree: players timed 30 min, the game files say 40',bonL:'Farm in settlement',bonS:'The farm structure gives +1–2 bags at 50% (≈ +0.75)',no:'No',yes:'Yes',refT:'Prices and equipment',rar:'Rarity',grow:'Growing',mat:'Mature',bag:'Bag',equip:'Equipment',speedH:'Speed',price:'Price',srcN:'Grow Room: research $150,000 + purchase $100,000, 6 table spots. Grow Table: research $30,000 + purchase $40,000, 6 bushes. With no upgrades a bush grows in 60 minutes, the same for every rarity.',foot:'Fan page for team Aventus, not affiliated with Kefir. Figures from fan wikis (robrun.info, wikily.gg, robruncompanion.com, robrun.pro), December 2026; may change with patches. Bush images from ROB RUN © Kefir.',h:'h',m:'min',s:'s'}};
+const LOC={ru:'ru-RU',uk:'uk-UA',it:'it-IT',en:'en-US'};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const newTable=()=>({s:[0,0,0,0,0,0],fan:0,pump:0,uv:0,t:null});
+const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const newFarm=n=>({id:uid(),created:Date.now(),name:n,tables:Array.from({length:6},newTable)});
+let S=null;try{S=JSON.parse(get('rr-farm'))}catch(e){}
+const save=()=>put('rr-farm',JSON.stringify(S));
+const CM=window.COMMON,T=CM.team;let lang=CM.lang;
+let tx=L[lang];
+if(!S||!Array.isArray(S.farms)||!S.farms.length)S={farms:[newFarm(tx.farm+' 1')],cur:0,brush:1,set:{}};
+S.set=Object.assign({bags:3,noto:0,form:'cut',bon:0},S.set||{});
+S.farms.forEach(f=>{if(!f.id)f.id=uid();if(!f.created)f.created=Date.now()});
+if(!S.curId)S.curId=(S.farms[S.cur||0]||S.farms[0]).id;
+let roomFarms=[];
+const list=()=>CM.room?roomFarms:S.farms;
+function readRoom(){const r=CM.room;roomFarms=r?Object.entries(r.farms||{}).map(([id,j])=>{try{const o=JSON.parse(j);o.id=id;return o}catch(e){return null}}).filter(o=>o&&Array.isArray(o.tables)).sort((a,b)=>(a.created||0)-(b.created||0)):[]}
+const pack=f=>({name:f.name,created:f.created,tables:f.tables});
+let nameTimer=null;
+function persist(f,later){if(CM.room){if(later){clearTimeout(nameTimer);nameTimer=setTimeout(()=>T.setFarm(f.id,pack(f)),600)}else T.setFarm(f.id,pack(f))}else save()}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Math.round(v).toLocaleString(LOC[lang]);
+const farm=()=>{const l=list();return l.find(f=>f.id===S.curId)||l[0]||null};
+const sum=t=>(t.fan?UP.fan[0]:0)+(t.pump?UP.pump[0]:0)+(t.uv?UP.uv[0]:0);
+const cycleSec=t=>S.set.form==='cut'?3600*(1-sum(t)):3600/(1+sum(t));
+const bags=()=>S.set.bags+(S.set.bon?0.75:0);
+const tableCycle=t=>t.s.reduce((a,r)=>a+(r?RAR[r].bag*bags()*(1+S.set.noto/100):0),0);
+const fmt=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} ${tx.h} ${String(m).padStart(2,'0')} ${tx.m}`:`${m}:${String(s).padStart(2,'0')}`};
+const fmtLong=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return s?`${m} ${tx.m} ${s} ${tx.s}`:`${m} ${tx.m}`};
+
+function drawFarms(){
+  const cf=farm();$('farms').innerHTML=list().map(f=>`<button class="pill" data-f="${esc(f.id)}" aria-pressed="${!!cf&&f.id===cf.id}">${esc(f.name)}</button>`).join('')+`<button class="pill add" id="addFarm">${tx.add}</button>`;
+}
+function drawBrush(){
+  $('brush').innerHTML=`<span class="lbl">${tx.brush}</span>`+[1,2,3,0].map(r=>`<button class="pill" data-b="${r}" aria-pressed="${S.brush===r}">${r?`<i class="dot" style="background:${RAR[r].c}"></i>`:''}${tx['r'+r]}</button>`).join('');
+}
+function drawGrid(){
+  const f=farm();
+  document.querySelector('.fhead').classList.toggle('hide',!f);
+  if(!f){$('grid').innerHTML=`<div class="empty"><p>${tx.emptyRoom}</p><button class="act" id="firstFarm">${tx.add}</button></div>`;return}
+  if(document.activeElement!==$('fname'))$('fname').value=f.name;$('tCount').textContent=tx.tables(f.tables.length);
+  $('grid').innerHTML=f.tables.map((t,i)=>`<article class="tbl" id="tb${i}">
+   <div class="th"><h3>${tx.table} ${i+1}</h3><span class="timer" id="tm${i}"></span></div>
+   <div class="bar2"><div id="pb${i}"></div></div>
+   <div class="pots">${t.s.map((r,j)=>`<button class="pot${r?' r'+r:''}" data-t="${i}" data-p="${j}" aria-label="${r?tx['r'+r]:tx.r0}">${r?`<img src="img/bush-growing.png" alt="" data-g="${i}">`:'<span class="plus">+</span>'}</button>`).join('')}</div>
+   <div class="ups">${['fan','pump','uv'].map(u=>`<button class="up ${u}" data-t="${i}" data-u="${u}" aria-pressed="${!!t[u]}">${IC[u]}${tx[u]}</button>`).join('')}</div>
+   <div class="tm"><span>${tx.time}: <b>${fmtLong(cycleSec(t))}</b></span><span>${tx.cycle}: <b>${money(tableCycle(t))}</b></span></div>
+   <div class="tb"><button class="go" data-go="${i}">${t.t?tx.harvest:tx.start}</button><button data-fill="${i}">${S.brush?tx.fill:tx.clear}</button></div></article>`).join('');
+  tick();
+}
+function kpis(){
+  let bush=0,cyc=0,hour=0;
+  for(const f of list())for(const t of f.tables){const c=tableCycle(t);bush+=t.s.filter(Boolean).length;cyc+=c;hour+=c*3600/cycleSec(t)}
+  $('kBush').textContent=bush;$('kCycle').textContent=money(cyc);$('kHour').textContent=money(hour);$('kDay').textContent=money(hour*24);
+}
+function tick(){
+  const now=Date.now();let next=Infinity,anyRipe=false;
+  for(const f of list())for(const t of f.tables){if(t.t&&t.s.some(Boolean)){const left=(t.t+cycleSec(t)*1000-now)/1000;if(left<=0)anyRipe=true;else next=Math.min(next,left)}}
+  $('kNext').textContent=anyRipe?tx.ripe:next<Infinity?fmt(next):'—';
+  const cf=farm();if(!cf)return;
+  cf.tables.forEach((t,i)=>{
+    const el=$('tm'+i);if(!el)return;const card=$('tb'+i),pb=$('pb'+i);
+    if(!t.t||!t.s.some(Boolean)){el.textContent=tx.idle;el.className='timer idle';card.classList.remove('ripe');pb.style.width='0';return}
+    const total=cycleSec(t),left=(t.t+total*1000-now)/1000;
+    if(left<=0){el.textContent=tx.ripe;el.className='timer ok';card.classList.add('ripe');pb.style.width='100%';
+      card.querySelectorAll('img[data-g]').forEach(im=>{if(!im.src.endsWith('bush-mature.png'))im.src='img/bush-mature.png'})}
+    else{el.textContent=fmt(left);el.className='timer';card.classList.remove('ripe');pb.style.width=(100*(1-left/total)).toFixed(1)+'%'}
+  });
+}
+function drawSettings(){
+  [['sBags','bags'],['sNoto','noto'],['sForm','form'],['sBon','bon']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S.set[k])===b.dataset.v)));
+  $('prices').innerHTML=[1,2,3].map(r=>`<tr><td><i class="dot" style="background:${RAR[r].c}"></i> ${tx['r'+r]}</td><td class="r">${money(RAR[r].grow)}</td><td class="r">${money(RAR[r].mat)}</td><td class="r">${money(RAR[r].bag)}</td></tr>`).join('');
+  $('equip').innerHTML=[['fan'],['pump'],['uv']].map(([u])=>`<tr><td>${tx[u]}</td><td class="r">+${Math.round(UP[u][0]*100)}%</td><td class="r">${money(UP[u][1])}</td></tr>`).join('');
+}
+function all(){drawFarms();drawBrush();drawGrid();kpis();drawSettings()}
+function setLang(l){
+  lang=l;tx=L[l];document.documentElement.lang=l;document.title=tx.title;
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  $('startAll').textContent=tx.startAll;$('delFarm').textContent=tx.del;delete $('delFarm').dataset.c;
+  all();
+}
+const commit=()=>{const f=farm();if(f)persist(f);drawGrid();kpis()};
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+CM.on('lang',setLang);
+CM.on('room',()=>{readRoom();all()});
+$('farms').addEventListener('click',e=>{
+  if(e.target.id==='addFarm'){addFarm();return}
+  const b=e.target.closest('[data-f]');if(b){S.curId=b.dataset.f;save();all()}
+});
+$('brush').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){S.brush=+b.dataset.b;save();drawBrush();drawGrid()}});
+function addFarm(){const f=newFarm(tx.farm+' '+(list().length+1));S.curId=f.id;if(CM.room){roomFarms.push(f);T.setFarm(f.id,pack(f))}else S.farms.push(f);save();all()}
+$('grid').addEventListener('click',e=>{
+  if(e.target.id==='firstFarm'){addFarm();return}
+  const f=farm();if(!f)return;const pot=e.target.closest('.pot'),up=e.target.closest('.up'),go=e.target.closest('[data-go]'),fill=e.target.closest('[data-fill]');
+  if(pot){const t=f.tables[+pot.dataset.t],p=+pot.dataset.p;t.s[p]=t.s[p]===S.brush?0:S.brush;commit()}
+  else if(up){const t=f.tables[+up.dataset.t];t[up.dataset.u]=t[up.dataset.u]?0:1;commit()}
+  else if(go){const t=f.tables[+go.dataset.go];t.t=Date.now();commit()}
+  else if(fill){const t=f.tables[+fill.dataset.fill];t.s=t.s.map(()=>S.brush);commit()}
+});
+$('fname').addEventListener('input',e=>{const f=farm();if(!f)return;f.name=e.target.value.slice(0,30)||tx.farm;persist(f,true);drawFarms()});
+$('tMinus').addEventListener('click',()=>{const f=farm();if(f&&f.tables.length>1){f.tables.pop();commit()}});
+$('tPlus').addEventListener('click',()=>{const f=farm();if(f&&f.tables.length<12){f.tables.push(newTable());commit()}});
+$('startAll').addEventListener('click',()=>{const f=farm();if(!f)return;const n=Date.now();f.tables.forEach(t=>t.t=n);commit()});
+$('delFarm').addEventListener('click',function(){
+  if(!this.dataset.c){this.dataset.c=1;this.textContent=tx.del2;return}
+  delete this.dataset.c;this.textContent=tx.del;
+  const f=farm();if(!f)return;
+  if(CM.room){T.setFarm(f.id,null);roomFarms=roomFarms.filter(x=>x!==f)}
+  else{S.farms=S.farms.filter(x=>x!==f);if(!S.farms.length)S.farms=[newFarm(tx.farm+' 1')]}
+  S.curId=(list()[0]||{}).id;save();all();
+});
+[['sBags','bags',Number],['sNoto','noto',Number],['sForm','form',String],['sBon','bon',Number]].forEach(([id,k,cv])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.set[k]=cv(b.dataset.v);save();drawSettings();drawGrid();kpis()}));
+readRoom();setLang(lang);
+const iv=setInterval(tick,1000);
+}
+</script>
+</body>
+</html>

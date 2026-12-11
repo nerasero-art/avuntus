@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Коллекции для команды Aventus</title>
+<meta name="claude:search" content="Трекер коллекций команды Aventus для стола коллекций в игре ROB RUN: все 34 набора с иконками предметов, ценами ящиков и выгодой. Можно искать предмет, фильтровать по уровню, отмечать собранное и переключать язык: русский, украинский, итальянский, английский. Для каждого предмета указано, где его купить или найти, и как устроены шансы выпадения. Страница в духе криминальной песочницы с цветными плашками редкости.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="common.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, как тетрадь скупщика — коротко, по делу, цифры крупно
+   IDEA: бирки на краденом — каждый набор как ящик с биркой и галочками
+   PICTURE: сам трекер — карточки-ящики с иконками, полосой прогресса и выгодой
+   COLOUR and TYPE: асфальт, красный «мигалка», цвета редкости игры; Russo One + Rubik
+   LAYOUT: шапка команды с языками, панель фильтров, сетка ящиков, затем шансы и цены */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101215);--card:light-dark(#fff,#191c21);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#d5d9df,#2a2f37);--red:#e0242f;--b:#4f9d5b;--a:#3b82c4;--s:#9a5bd6;--u:#d9a21b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body data-page="col">
+
+<style>
+.top{background:#14161a;color:#eef0f3;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.pages{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.pages a{color:#b7bdc6;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:20px;background:#1e2127;min-height:40px;display:inline-flex;align-items:center}
+.pages a[aria-current]{background:var(--red);color:#fff}
+.top h1{font-size:clamp(30px,5.5vw,50px);text-wrap:balance;max-width:16em}
+.top p{max-width:68ch;margin:12px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{background:#1e2127;border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:24px "Russo One",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:#9aa1ac}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title">Коллекции для команды Aventus</h1></div>
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button data-l="ru" aria-pressed="true">RU</button><button data-l="uk" aria-pressed="false">UK</button><button data-l="it" aria-pressed="false">IT</button><button data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <p data-i="sub">Все 34 набора для стола коллекций: что собрать, где взять каждый предмет и сколько вы заработаете.</p>
+  <div class="kpis">
+    <div class="kpi"><b id="kDone">0 / 34</b><span data-i="k1">наборов собрано</span></div>
+    <div class="kpi"><b id="kItems">0 / 0</b><span data-i="k2">предметов отмечено</span></div>
+    <div class="kpi"><b data-i="k3v">$50–500k</b><span data-i="k3">цена одного ящика</span></div>
+    <div class="kpi"><b>$20 000</b><span data-i="k4">стол</span></div>
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 220px;min-height:44px;padding:0 14px;font-size:16px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.sel{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+</style>
+<nav class="bar"><div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <input id="q" type="search">
+  <select id="sort" class="sel"><option value="n"></option><option value="g"></option><option value="p"></option></select>
+  <label class="chk"><input type="checkbox" id="hide"> <span data-i="hide">Скрыть собранные</span></label>
+</div></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.box.done{outline:2px solid var(--b)}
+.tag{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 14px;color:#fff;font-size:14px}
+.tag b{font:16px "Russo One",sans-serif}
+.tb{background:var(--b)}.ta{background:var(--a)}.ts{background:var(--s)}.tu{background:#b8860b}
+.prog{height:6px;background:var(--line)}.prog div{height:100%;background:var(--red);transition:width .3s}
+.box ul{list-style:none;margin:0;padding:6px 14px 10px}
+.box li{display:grid;grid-template-columns:26px 56px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.box li:last-child{border:0}
+.box li input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);cursor:pointer}
+.ico{width:56px;height:48px;border-radius:8px;background:#1d2024 url(img/items.webp) no-repeat;background-size:1200% 900%;display:block}
+.who{font-size:12px;color:var(--b);font-weight:500}
+.nm{font-weight:500}.nm em{font-style:normal;color:var(--red);font-weight:700}
+.src{font-size:14px;color:var(--mute)}
+.src .buy{color:var(--b);font-weight:500}.src .hint{font-style:italic}
+.money{margin-top:auto;display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.money b{font-size:17px;white-space:nowrap}.gain{color:var(--b);text-align:right}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.reset{margin-top:16px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+</style>
+<main class="band"><div class="wrap">
+  <p class="mute" style="margin:0 0 14px;font-size:14px" data-i="legend"></p>
+  <div class="grid" id="grid"></div>
+  <button class="reset" id="reset"></button>
+</div></main>
+
+<style>
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,48px)}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+.big{font:40px "Russo One",sans-serif;color:var(--red)}
+.note{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:16px 0}
+</style>
+<section class="band alt"><div class="wrap two" id="info"></div></section>
+
+<footer class="band"><div class="wrap mute" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const L={
+ru:{navCol:'Коллекции',navFarm:'Ферма',title:'Коллекции для команды Aventus',sub:'Все 34 набора для стола коллекций: что собрать, где взять каждый предмет и сколько вы заработаете. Отмечайте найденное: без команды прогресс хранится в этом браузере, в комнате команды — общий.',k1:'наборов собрано',k2:'предметов отмечено',k3v:'$50–500 тыс.',k3:'цена одного ящика',k4:'стол: $5 000 исследование + $15 000 покупка',all:'Все',q:'Найти предмет или место…',s1:'По порядку',s2:'По выгоде',s3:'По прогрессу',hide:'Скрыть собранные',legend:'Зелёным отмечено, что можно купить. Курсивом — подсказка по типу предмета: точного места для него фанатские базы пока не публикуют.',reset:'Сбросить отметки',reset2:'Нажмите ещё раз, чтобы сбросить всё',done:'собран',buy:'Купить:',find:'Найти:',fence:'Скупщик',crate:'Ящик',gain:'выгода',empty:'Ничего не найдено. Попробуйте другое название.',
+ch:'Шансы выпадения',chP:'Точных процентов для коллекционных предметов игра не показывает. Вот что известно из файлов игры (патч от 23 ноября 2026):',what:'Что',chance:'Шанс',r1:'Фиксированные лут-точки в Looty Bay и Ангаре (294 из 295): в каждой всегда один и тот же предмет',r2:'Пачка денег в банке Looty Bay',r3:'Сейфы, шкафы, ячейки, случайные находки на улице, вскрытый груз',srv:'решает сервер',chN:'Редкие предметы для наборов Special и Unique выпадают из контейнеров и случайного лута. Их шанс хранится на сервере, поэтому любой «точный процент» в интернете — догадка. Игроки собирают статистику находок на robrun.city.',
+co:'Сколько стоит открыть',open:'Открытие',c1:'Стол коллекций + Basic (7 наборов)',c2:'Additional (7 наборов)',c3:'Special (10 наборов)',c4:'Unique (10 наборов)',coP:'Стол исследуется в дереве Ленни, покупается на ноутбуке и ставится на базе. Положите предметы, упакуйте набор и продайте ящик Контрабандисту.',coN:'Unique-ящик стоит до семи раз дороже, чем те же предметы у Скупщика. Не продавайте коллекционные предметы по одному.',
+foot:'Фанатская страница команды Aventus, не связана с Kefir. Данные из фанатских вики (robrun-wiki.com, timesaver.gg, robruncompanion.com, wikily.gg, showgamer.com), декабрь 2026; могут меняться с патчами. Цены Скупщика — за весь набор. Иконки предметов — из игры ROB RUN © Kefir.',
+th:{alc:'Алкоголь',car:'Авто',eq:'Снаряжение',gun:'Оружие',jew:'Ювелирка',med:'Медицина',el:'Электроника',camp:'Кемпинг',col:'Коллекционер',lux:'Роскошь',tac:'Тактика',drv:'Водитель',d1:'Божество I',gam:'Геймер',ngt:'Ночь',d2:'Божество II',smk:'Курилка',gsm:'Оружейник',nc:'Ночной коллекционер',pol:'Полиция',cook:'Повар',exp:'Экспедиция',pb:'Плейбой',drn:'Дрон',roy:'Royal',glm:'Гламур',mst:'Мастер',star:'Звезда'},
+src:{alcShop:'магазины у дома, заправка, Seasons и Reef Hotel, стрип-клуб, кафе Ocean Breeze и Rusty Burgers',lootAlc:'только лут: алкоголь в магазинах и кафе',lootCar:'только лут: ящики с автозапчастями',gas:'заправка',pharmSB:'аптека Sunny Beach / Downtown',lootOnly:'только лут',lootSC:'только лут: магазины у дома и кафе',stereo:'лут; по одному из гайдов — заправка Downtown',pharm:'аптека',burex:'аптека, магазины у дома, заправка',nightfall:'лут ювелирных магазинов',carCr:'ящики с автозапчастями',stove:'редкий лут при обыске жилых домов',compr:'контейнеры с автозапчастями',krystal:'крайне редко: алкомагазины',eason:'случайный лут, в том числе мусорные баки',
+hJew:'тип — ювелирка: ювелирные, Grand Hotel, сейфы',hAlc:'тип — алкоголь: алкомагазины и кафе, ящики',hCar:'тип — автозапчасти: ящики и машины',hGun:'тип — оружейное: оружейные, участок, оружейные кейсы',hMed:'тип — медицина: аптеки и больница',hEl:'тип — электроника: магазины электроники, сейфы',hEq:'тип — снаряжение: точки со снаряжением',hMisc:'случайный лут: дома, сейфы, мусорные баки',hPd:'тип — полиция и электроника: участок, сейфы',
+cAlc:'лут-точки с бутылками: магазины у дома, заправка, кафе, Grand Hotel',cCar:'лут: ящики с автозапчастями',cCrb:'лут: точки со снаряжением',cGun:'лут: оружейные магазины, полицейский участок Parkside',cJew:'лут: ювелирные магазины, Grand Hotel',cMed:'лут: аптеки',cEl:'лут: магазины электроники'}},
+uk:{navCol:'Колекції',navFarm:'Ферма',title:'Колекції для команди Aventus',sub:'Усі 34 набори для столу колекцій: що зібрати, де взяти кожен предмет і скільки ви заробите. Позначайте знайдене: без команди прогрес зберігається в цьому браузері, у кімнаті команди — спільний.',k1:'наборів зібрано',k2:'предметів позначено',k3v:'$50–500 тис.',k3:'ціна одного ящика',k4:'стіл: $5 000 дослідження + $15 000 купівля',all:'Усі',q:'Знайти предмет або місце…',s1:'За порядком',s2:'За вигодою',s3:'За прогресом',hide:'Сховати зібрані',legend:'Зеленим позначено, що можна купити. Курсивом — підказка за типом предмета: точного місця для нього фанатські бази поки не публікують.',reset:'Скинути позначки',reset2:'Натисніть ще раз, щоб скинути все',done:'зібрано',buy:'Купити:',find:'Знайти:',fence:'Скупник',crate:'Ящик',gain:'вигода',empty:'Нічого не знайдено. Спробуйте іншу назву.',
+ch:'Шанси випадіння',chP:'Точних відсотків для колекційних предметів гра не показує. Ось що відомо з файлів гри (патч від 23 листопада 2026):',what:'Що',chance:'Шанс',r1:'Фіксовані лут-точки в Looty Bay і Ангарі (294 з 295): у кожній завжди той самий предмет',r2:'Пачка грошей у банку Looty Bay',r3:'Сейфи, шафи, комірки, випадкові знахідки на вулиці, розкритий вантаж',srv:'вирішує сервер',chN:'Рідкісні предмети для наборів Special і Unique випадають із контейнерів і випадкового луту. Їхній шанс зберігається на сервері, тому будь-який «точний відсоток» в інтернеті — здогадка. Гравці збирають статистику знахідок на robrun.city.',
+co:'Скільки коштує відкрити',open:'Відкриття',c1:'Стіл колекцій + Basic (7 наборів)',c2:'Additional (7 наборів)',c3:'Special (10 наборів)',c4:'Unique (10 наборів)',coP:'Стіл досліджується в дереві Ленні, купується на ноутбуці й ставиться на базі. Покладіть предмети, запакуйте набір і продайте ящик Контрабандисту.',coN:'Unique-ящик коштує до семи разів дорожче, ніж ті самі предмети у Скупника. Не продавайте колекційні предмети поодинці.',
+foot:'Фанатська сторінка команди Aventus, не пов’язана з Kefir. Дані з фанатських вікі (robrun-wiki.com, timesaver.gg, robruncompanion.com, wikily.gg, showgamer.com), грудень 2026; можуть змінюватися з патчами. Ціни Скупника — за весь набір. Іконки предметів — з гри ROB RUN © Kefir.',
+th:{alc:'Алкоголь',car:'Авто',eq:'Спорядження',gun:'Зброя',jew:'Ювелірка',med:'Медицина',el:'Електроніка',camp:'Кемпінг',col:'Колекціонер',lux:'Розкіш',tac:'Тактика',drv:'Водій',d1:'Божество I',gam:'Геймер',ngt:'Ніч',d2:'Божество II',smk:'Курилка',gsm:'Зброяр',nc:'Нічний колекціонер',pol:'Поліція',cook:'Кухар',exp:'Експедиція',pb:'Плейбой',drn:'Дрон',roy:'Royal',glm:'Гламур',mst:'Майстер',star:'Зірка'},
+src:{alcShop:'магазини біля дому, заправка, Seasons і Reef Hotel, стриптиз-клуб, кафе Ocean Breeze і Rusty Burgers',lootAlc:'лише лут: алкоголь у магазинах і кафе',lootCar:'лише лут: ящики з автозапчастинами',gas:'заправка',pharmSB:'аптека Sunny Beach / Downtown',lootOnly:'лише лут',lootSC:'лише лут: магазини біля дому та кафе',stereo:'лут; за одним із гайдів — заправка Downtown',pharm:'аптека',burex:'аптека, магазини біля дому, заправка',nightfall:'лут ювелірних магазинів',carCr:'ящики з автозапчастинами',stove:'рідкісний лут під час обшуку житлових будинків',compr:'контейнери з автозапчастинами',krystal:'вкрай рідко: алкомагазини',eason:'випадковий лут, зокрема сміттєві баки',
+hJew:'тип — ювелірка: ювелірні, Grand Hotel, сейфи',hAlc:'тип — алкоголь: алкомагазини й кафе, ящики',hCar:'тип — автозапчастини: ящики й машини',hGun:'тип — зброя: зброярні, дільниця, збройові кейси',hMed:'тип — медицина: аптеки й лікарня',hEl:'тип — електроніка: магазини електроніки, сейфи',hEq:'тип — спорядження: точки зі спорядженням',hMisc:'випадковий лут: будинки, сейфи, сміттєві баки',hPd:'тип — поліція й електроніка: дільниця, сейфи',
+cAlc:'лут-точки з пляшками: магазини біля дому, заправка, кафе, Grand Hotel',cCar:'лут: ящики з автозапчастинами',cCrb:'лут: точки зі спорядженням',cGun:'лут: збройові магазини, поліцейська дільниця Parkside',cJew:'лут: ювелірні магазини, Grand Hotel',cMed:'лут: аптеки',cEl:'лут: магазини електроніки'}},
+it:{navCol:'Collezioni',navFarm:'Fattoria',title:'Collezioni per il team Aventus',sub:'Tutti i 34 set per il tavolo delle collezioni: cosa raccogliere, dove trovare ogni oggetto e quanto guadagni. Spunta ciò che trovi: senza team i progressi restano in questo browser, nella stanza del team sono condivisi.',k1:'set completati',k2:'oggetti spuntati',k3v:'$50–500 mila',k3:'prezzo di una cassa',k4:'tavolo: $5.000 ricerca + $15.000 acquisto',all:'Tutti',q:'Cerca oggetto o luogo…',s1:'In ordine',s2:'Per guadagno',s3:'Per progresso',hide:'Nascondi completati',legend:'In verde ciò che si può comprare. In corsivo un suggerimento in base al tipo di oggetto: le wiki dei fan non pubblicano ancora il luogo esatto.',reset:'Azzera le spunte',reset2:'Premi di nuovo per azzerare tutto',done:'completo',buy:'Compra:',find:'Trova:',fence:'Ricettatore',crate:'Cassa',gain:'guadagno',empty:'Nessun risultato. Prova un altro nome.',
+ch:'Probabilità di drop',chP:'Il gioco non mostra percentuali esatte per gli oggetti da collezione. Ecco cosa si sa dai file di gioco (patch del 23 novembre 2026):',what:'Cosa',chance:'Probabilità',r1:'Punti di loot fissi a Looty Bay e nell’Hangar (294 su 295): ognuno contiene sempre lo stesso oggetto',r2:'Mazzetta di contanti nella banca di Looty Bay',r3:'Casseforti, armadi, cassette, ritrovamenti casuali in strada, carichi aperti',srv:'decide il server',chN:'Gli oggetti rari dei set Special e Unique escono da contenitori e loot casuale. La loro probabilità è sul server, quindi qualsiasi «percentuale esatta» online è un’ipotesi. I giocatori raccolgono statistiche su robrun.city.',
+co:'Quanto costa sbloccare',open:'Sblocco',c1:'Tavolo collezioni + Basic (7 set)',c2:'Additional (7 set)',c3:'Special (10 set)',c4:'Unique (10 set)',coP:'Il tavolo si ricerca nell’albero di Lenny, si compra dal laptop e si piazza nella base. Metti gli oggetti, impacchetta il set e vendi la cassa al Contrabbandiere.',coN:'Una cassa Unique vale fino a sette volte gli stessi oggetti venduti al Ricettatore. Non vendere gli oggetti da collezione uno per uno.',
+foot:'Pagina fan del team Aventus, non affiliata a Kefir. Dati dalle wiki dei fan (robrun-wiki.com, timesaver.gg, robruncompanion.com, wikily.gg, showgamer.com), dicembre 2026; possono cambiare con le patch. I prezzi del Ricettatore sono per l’intero set. Icone degli oggetti dal gioco ROB RUN © Kefir.',
+th:{alc:'Alcol',car:'Auto',eq:'Equipaggiamento',gun:'Armi',jew:'Gioielli',med:'Medicina',el:'Elettronica',camp:'Campeggio',col:'Collezionista',lux:'Lusso',tac:'Tattica',drv:'Pilota',d1:'Divinità I',gam:'Gamer',ngt:'Notte',d2:'Divinità II',smk:'Fumoir',gsm:'Armaiolo',nc:'Collezionista notturno',pol:'Polizia',cook:'Cuoco',exp:'Spedizione',pb:'Playboy',drn:'Drone',roy:'Royal',glm:'Glamour',mst:'Maestro',star:'Stella'},
+src:{alcShop:'minimarket, distributore, Seasons e Reef Hotel, strip club, caffè Ocean Breeze e Rusty Burgers',lootAlc:'solo loot: alcol in negozi e caffè',lootCar:'solo loot: casse di ricambi auto',gas:'distributore',pharmSB:'farmacia Sunny Beach / Downtown',lootOnly:'solo loot',lootSC:'solo loot: minimarket e caffè',stereo:'loot; secondo una guida — distributore Downtown',pharm:'farmacia',burex:'farmacia, minimarket, distributore',nightfall:'loot delle gioiellerie',carCr:'casse di ricambi auto',stove:'loot raro perquisendo le case',compr:'contenitori di ricambi auto',krystal:'rarissimo: negozi di alcolici',eason:'loot casuale, anche nei cassonetti',
+hJew:'tipo — gioielli: gioiellerie, Grand Hotel, casseforti',hAlc:'tipo — alcol: negozi di alcolici e caffè, casse',hCar:'tipo — ricambi auto: casse e veicoli',hGun:'tipo — armi: armerie, commissariato, valigette armi',hMed:'tipo — medicina: farmacie e ospedale',hEl:'tipo — elettronica: negozi di elettronica, casseforti',hEq:'tipo — equipaggiamento: punti equipaggiamento',hMisc:'loot casuale: case, casseforti, cassonetti',hPd:'tipo — polizia ed elettronica: commissariato, casseforti',
+cAlc:'punti loot con bottiglie: minimarket, distributore, caffè, Grand Hotel',cCar:'loot: casse di ricambi auto',cCrb:'loot: punti equipaggiamento',cGun:'loot: armerie, commissariato di Parkside',cJew:'loot: gioiellerie, Grand Hotel',cMed:'loot: farmacie',cEl:'loot: negozi di elettronica'}},
+en:{navCol:'Collections',navFarm:'Farm',title:'Collections for team Aventus',sub:'All 34 sets for the Collection Table: what to collect, where to get each item and how much you earn. Tick what you find: without a team progress stays in this browser, in a team room it is shared.',k1:'sets completed',k2:'items ticked',k3v:'$50–500k',k3:'price of one crate',k4:'table: $5,000 research + $15,000 purchase',all:'All',q:'Find an item or place…',s1:'In order',s2:'By profit',s3:'By progress',hide:'Hide completed',legend:'Green means you can buy it. Italics are a hint by item type: fan databases don’t publish an exact spot for it yet.',reset:'Reset ticks',reset2:'Tap again to reset everything',done:'complete',buy:'Buy:',find:'Find:',fence:'Fence',crate:'Crate',gain:'profit',empty:'Nothing found. Try another name.',
+ch:'Drop chances',chP:'The game shows no exact percentages for collection items. Here is what is known from the game files (23 November 2026 patch):',what:'What',chance:'Chance',r1:'Fixed loot spots in Looty Bay and the Hangar (294 of 295): each always holds the same item',r2:'Cash Stack in the Looty Bay Bank',r3:'Safes, cabinets, deposit boxes, random street pick-ups, opened cargo',srv:'server decides',chN:'Rare items for Special and Unique sets drop from containers and random loot. Their chance lives on the server, so any “exact percentage” online is a guess. Players collect find statistics on robrun.city.',
+co:'Unlock costs',open:'Unlock',c1:'Collection Table + Basic (7 sets)',c2:'Additional (7 sets)',c3:'Special (10 sets)',c4:'Unique (10 sets)',coP:'Research the table in Lenny’s tree, buy it on the laptop and place it at your base. Put the items in, pack the set and sell the crate to the Smuggler.',coN:'A Unique crate is worth up to seven times what the same items fetch at the Fence. Don’t sell collection items one by one.',
+foot:'Fan page for team Aventus, not affiliated with Kefir. Data from fan wikis (robrun-wiki.com, timesaver.gg, robruncompanion.com, wikily.gg, showgamer.com), December 2026; may change with patches. Fence prices are for the whole set. Item icons from ROB RUN © Kefir.',
+th:{alc:'Alcohol',car:'Car',eq:'Equipment',gun:'Weapons',jew:'Jewelry',med:'Medical',el:'Electronics',camp:'Camping',col:'Collector',lux:'Luxury',tac:'Tactical',drv:'Driver',d1:'Deity I',gam:'Gamer',ngt:'Night',d2:'Deity II',smk:'Smoke room',gsm:'Gunsmith',nc:'Night collector',pol:'Police',cook:'Cook',exp:'Expedition',pb:'Playboy',drn:'Drone',roy:'Royal',glm:'Glamour',mst:'Master',star:'Star'},
+src:{alcShop:'convenience stores, gas station, Seasons and Reef Hotel, strip club, Ocean Breeze and Rusty Burgers cafés',lootAlc:'loot only: alcohol in stores and cafés',lootCar:'loot only: car parts crates',gas:'gas station',pharmSB:'pharmacy Sunny Beach / Downtown',lootOnly:'loot only',lootSC:'loot only: convenience stores and cafés',stereo:'loot; one guide says Downtown gas station',pharm:'pharmacy',burex:'pharmacy, convenience stores, gas station',nightfall:'jewelry store loot',carCr:'car parts crates',stove:'rare loot when searching houses',compr:'containers with car parts',krystal:'extremely rare: liquor stores',eason:'random loot, including trash cans',
+hJew:'type — jewelry: jewelry stores, Grand Hotel, safes',hAlc:'type — alcohol: liquor stores and cafés, crates',hCar:'type — car parts: crates and vehicles',hGun:'type — weapons: gun shops, police station, weapon cases',hMed:'type — medical: pharmacies and hospital',hEl:'type — electronics: electronics stores, safes',hEq:'type — equipment: equipment loot spots',hMisc:'random loot: houses, safes, trash cans',hPd:'type — police and electronics: station, safes',
+cAlc:'bottle loot spots: convenience stores, gas station, cafés, Grand Hotel',cCar:'loot: car parts crates',cCrb:'loot: equipment spots',cGun:'loot: gun shops, Parkside Police Station',cJew:'loot: jewelry stores, Grand Hotel',cMed:'loot: pharmacies',cEl:'loot: electronics stores'}}};
+const FIXED={equip:'Equipment Store West / East',gunS:'Gun Shop West / East',jewS:'Jewelry Store West / East, Grand Hotel',elS:'Electronics Store Sunny Beach / Downtown',hub:'Electronics Store, $48,270'};
+const B=k=>['b',k],F=k=>['l',k],Hn=k=>['h',k];
+const COM={'Alcohol':'cAlc','Car Parts':'cCar','Carabiner Set':'cCrb','Weapon Parts':'cGun','Costume Jewelry':'cJew','Medications':'cMed','Electronics':'cEl'};
+const D=[
+ ['b',1,'alc',1440,[['Black Pirate Bottle',B('alcShop')],['Severka Bottle',B('alcShop')],['Happy Forester Bottle',F('lootAlc')]],'Alcohol'],
+ ['b',2,'car',1356,[['Spark Plugs',F('lootCar')],['Car Headlight',B('gas')],['DW-04',B('gas')]],'Car Parts'],
+ ['b',3,'eq',2116,[['Field Ration',B('equip')],['Laser Rangefinder',B('equip')],['Binoculars',B('equip')]],'Carabiner Set'],
+ ['b',4,'gun',1570,[['Gun Cleaning Kit',B('gunS')],['Gun Grease',B('gunS')],['Basic Gunpowder Kit',B('gunS')]],'Weapon Parts'],
+ ['b',5,'jew',2548,[['SUGI Earrings',B('jewS')],['PEGIUET Watch',B('jewS')],['CHIPARDI Necklace',B('jewS')]],'Costume Jewelry'],
+ ['b',6,'med',1126,[['Vial With Supplements',B('pharmSB')],['Vial With Vaccine',B('pharmSB')],['Ophthalmoscope',F('lootOnly')]],'Medications'],
+ ['b',7,'el',1266,[['AIR-P Laptop',B('elS')],['G-FLOW Smartphone',B('elS')],['AIRHEADS Headphones',B('elS')]],'Electronics'],
+ ['a',1,'alc',1458,[['Fine Wine Bottle',B('alcShop')],['Diamond Breeze Bottle',F('lootSC')],['Omega Bottle',B('alcShop')]],'Alcohol'],
+ ['a',2,'car',1380,[['Cheap Car Stereo',F('stereo')],['Affordable Dashcam',F('lootCar')],['Hanging Dice',F('lootCar')]],'Car Parts'],
+ ['a',3,'camp',1494,[['Camping Stove',B('equip')],['Snap-Snap Lighter',B('equip')],['Steel Carabiner',B('equip')]],'Carabiner Set'],
+ ['a',4,'gun',1840,[['Gyroscope',F('lootOnly')],['Modern Compass',F('lootOnly')],['Imperial Collectible Knife',B('gunS')]],'Weapon Parts'],
+ ['a',5,'jew',2578,[['MAFFI Earrings',B('jewS')],['ALON GIA Ring',B('jewS')],['ALON GIA Necklace',B('jewS')]],'Costume Jewelry'],
+ ['a',6,'med',1230,[['Thermometer',B('pharm')],['Vial With Illegal Drug',F('lootOnly')],['Burex Condoms',B('burex')]],'Medications'],
+ ['a',7,'el',1506,[['Key-Ten-Do Console',B('elS')],['MS MIC Headphones',B('elS')],['D-MAX Smartphone',B('elS')]],'Electronics'],
+ ['s',1,'col',13326,[['CollectiToy #3 Figure',Hn('hMisc')],['Old Huba Cigars',Hn('hMisc')],['Mystic Card Chronicles Deck',Hn('hMisc')]]],
+ ['s',2,'lux',15528,[['Eclipse Bottle',Hn('hAlc')],['PENARAI Watch',Hn('hJew')],['REFIER Necklace',Hn('hJew')]]],
+ ['s',3,'tac',13228,[['Cyber Collectible Knife',Hn('hGun')],['Standard Gunpowder Kit',Hn('hGun')],['Reinforced Carabiner',Hn('hEq')]]],
+ ['s',4,'drv',15316,[['Steering Wheel',Hn('hCar')],['Dashcam',Hn('hCar')],['HUBRID Laptop',B('hub')]]],
+ ['s',5,'d1',11406,[['Deity Statue',Hn('hMisc')],['Vial With Liquid',Hn('hMed')],['Glucometer',Hn('hMed')]]],
+ ['s',6,'gam',17974,[['ZTX Console',Hn('hEl')],['DS MAX Headphones',Hn('hEl')],['MAFFI Ring',Hn('hJew')]]],
+ ['s',7,'ngt',11282,[['DIGITAL SOUL Comic Book',Hn('hMisc')],['LACROCAS Perfume',Hn('hMisc')],['Zipit Condoms',Hn('hMed')]]],
+ ['s',8,'d2',9060,[['Deity Statue',Hn('hMisc')],['Car Perfume',Hn('hCar')],['Racer Keychain',Hn('hCar')]]],
+ ['s',9,'smk',27632,[['Old Pocket Bottle',Hn('hAlc'),4],['Premium Multitool',Hn('hEq')],['RedOlive Lighter',Hn('hMisc'),2]]],
+ ['s',10,'gsm',10104,[['Professional Gun Cleaning Kit',Hn('hGun')],['Professional Gun Grease',Hn('hGun')],['Ballistic Chronograph',Hn('hGun')]]],
+ ['u',1,'nc',68830,[['Nightfall Collectible Knife',F('nightfall')],['SkyDragon Lighter',Hn('hMisc')],['DUCHEE Perfume',Hn('hJew')]]],
+ ['u',2,'pol',84592,[['PD STATION Laptop',Hn('hPd')],['Pit Bull Bobblehead',F('carCr')],['PRIDE Ring',Hn('hJew')]]],
+ ['u',3,'cook',75460,[['High-precision Stove',F('stove')],["Joker's Choice Deck",Hn('hMisc')],['Refined Gunpowder Kit',Hn('hGun')]]],
+ ['u',4,'exp',77660,[['Premium Car Compressor',F('compr')],['Tuver Phone',Hn('hEl')],['Modern Tactical Binoculars',Hn('hEq')]]],
+ ['u',5,'pb',79762,[['Krystal Authority Bottle',F('krystal')],['POLEX Watch',Hn('hJew')],['Playgirl Condoms',Hn('hMed')]]],
+ ['u',6,'drn',82806,[['Beat Head Headphones',Hn('hEl')],['Tactical Carabiner',Hn('hEq')],['Drone Controller',Hn('hEl')]]],
+ ['u',7,'roy',77390,[['MASK Comic Book',Hn('hMisc')],['PENARAI Necklace',Hn('hJew')],['Royal Motors Emblem',F('carCr')]]],
+ ['u',8,'glm',91282,[['OPALINE Magazine',Hn('hMisc')],['AMINA Earrings',Hn('hJew')],['Cosmetic Ampule',Hn('hMed')]]],
+ ['u',9,'mst',87464,[['Dental Loupes',Hn('hMed')],['Synthetic Gun Grease',Hn('hGun')],['Collectible Multitool',Hn('hEq')]]],
+ ['u',10,'star',77732,[['CollectiToy x TA',Hn('hMisc')],['Premium Dashcam',Hn('hCar')],['Eason McKinley Card',F('eason')]]]
+];
+const T={b:['Basic','tb',50000,'var(--b)'],a:['Additional','ta',50000,'var(--a)'],s:['Special','ts',150000,'var(--s)'],u:['Unique','tu',500000,'var(--u)']};
+const sets=D.map(([t,n,th,fence,items,common])=>{
+  const list=items.map(([nm,src,q])=>({nm,src,q:q||1}));
+  if(common)list.push({nm:common,src:['l',COM[common]],q:10});
+  return {id:t+n,t,n,th,fence,crate:T[t][2],list};
+});
+const SP={"affordable-dashcam":0,"air-p-laptop":1,"airheads-headphones":2,"alcohol":3,"alon-gia-necklace":4,"alon-gia-ring":5,"amina-earrings":6,"ballistic-chronograph":7,"basic-gunpowder-kit":8,"beat-head-headphones":9,"binoculars":10,"black-pirate-bottle":11,"burex-condoms":12,"camping-stove":13,"car-headlight":14,"car-parts":15,"car-perfume":16,"carabiner-set":17,"cheap-car-stereo":18,"chipardi-necklace":19,"collectible-multitool":20,"collectitoy-3-figure":21,"collectitoy-x-ta":22,"cosmetic-ampule":23,"costume-jewelry":24,"cyber-collectible-knife":25,"d-max-smartphone":26,"dashcam":27,"deity-statue":28,"dental-loupes":29,"diamond-breeze-bottle":30,"digital-soul-comic-book":31,"drone-controller":32,"ds-max-headphones":33,"duchee-perfume":34,"dw-04":35,"eason-mckinley-card":36,"eclipse-bottle":37,"electronics":38,"field-ration":39,"fine-wine-bottle":40,"g-flow-smartphone":41,"glucometer":42,"gun-cleaning-kit":43,"gun-grease":44,"gyroscope":45,"hanging-dice":46,"happy-forester-bottle":47,"high-precision-stove":48,"hubrid-laptop":49,"imperial-collectible-knife":50,"joker-s-choice-deck":51,"key-ten-do-console":52,"krystal-authority-bottle":53,"lacrocas-perfume":54,"laser-rangefinder":55,"maffi-earrings":56,"maffi-ring":57,"mask-comic-book":58,"medications":59,"modern-compass":60,"modern-tactical-binoculars":61,"ms-mic-headphones":62,"mystic-card-chronicles-deck":63,"nightfall-collectible-knife":64,"old-huba-cigars":65,"old-pocket-bottle":66,"omega-bottle":67,"opaline-magazine":68,"ophthalmoscope":69,"pd-station-laptop":70,"pegiuet-watch":71,"penarai-necklace":72,"penarai-watch":73,"pit-bull-bobblehead":74,"playgirl-condoms":75,"polex-watch":76,"premium-car-compressor":77,"premium-dashcam":78,"premium-multitool":79,"pride-ring":80,"professional-gun-cleaning-kit":81,"professional-gun-grease":82,"racer-keychain":83,"redolive-lighter":84,"refier-necklace":85,"refined-gunpowder-kit":86,"reinforced-carabiner":87,"royal-motors-emblem":88,"severka-bottle":89,"skydragon-lighter":90,"snap-snap-lighter":91,"spark-plugs":92,"standard-gunpowder-kit":93,"steel-carabiner":94,"steering-wheel":95,"sugi-earrings":96,"synthetic-gun-grease":97,"tactical-carabiner":98,"thermometer":99,"tuver-phone":100,"vial-with-illegal-drug":101,"vial-with-liquid":102,"vial-with-supplements":103,"vial-with-vaccine":104,"weapon-parts":105,"zipit-condoms":106,"ztx-console":107},SC=12,SR=9;
+const icoPos=k=>{const i=SP[k];if(i==null)return '';return `background-position:${(i%SC)/(SC-1)*100}% ${Math.floor(i/SC)/(SR-1)*100}%`};
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const CM=window.COMMON,TM=CM.team;
+let st={};try{st=JSON.parse(get('rr-col')||'{}')}catch(e){}
+const ticks=()=>CM.room?(CM.room.ticks||{}):st;
+const save=()=>put('rr-col',JSON.stringify(st));
+const nav=(navigator.language||'ru').slice(0,2);
+let lang=CM.lang;
+const LOC={ru:'ru-RU',uk:'uk-UA',it:'it-IT',en:'en-US'};
+let tx=L[lang];
+const money=v=>'$'+v.toLocaleString(LOC[lang]);
+const srcText=s=>FIXED[s[1]]||tx.src[s[1]];
+let tier='all';
+const tabs=document.getElementById('tabs'),grid=document.getElementById('grid'),q=document.getElementById('q'),sort=document.getElementById('sort'),hide=document.getElementById('hide'),reset=document.getElementById('reset');
+function drawTabs(){tabs.innerHTML=[['all',tx.all,'var(--red)'],...Object.entries(T).map(([k,v])=>[k,v[0],v[3]])].map(([k,l,c])=>`<button class="tab" data-t="${k}" aria-pressed="${k===tier}"><i style="background:${c}"></i>${l}</button>`).join('')}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=b.dataset.t;drawTabs();render()});
+const prog=s=>{const tk=ticks();return s.list.filter((it,i)=>tk[s.id+':'+i]).length/s.list.length};
+function render(){
+  const term=q.value.trim().toLowerCase();
+  let v=sets.filter(s=>tier==='all'||s.t===tier);
+  if(term)v=v.filter(s=>(tx.th[s.th]+' '+s.list.map(i=>i.nm+' '+srcText(i.src)).join(' ')).toLowerCase().includes(term));
+  if(hide.checked)v=v.filter(s=>prog(s)<1);
+  if(sort.value==='g')v=[...v].sort((a,b)=>(b.crate-b.fence)-(a.crate-a.fence));
+  if(sort.value==='p')v=[...v].sort((a,b)=>prog(b)-prog(a));
+  grid.innerHTML=v.length?v.map(s=>{const p=prog(s),tt=T[s.t];return `<article class="box${p===1?' done':''}">
+   <div class="tag ${tt[1]}"><b>${tt[0]} ${s.n} · ${esc(tx.th[s.th])}</b><span>${p===1?tx.done:Math.round(p*100)+'%'}</span></div>
+   <div class="prog"><div style="width:${p*100}%"></div></div>
+   <ul>${s.list.map((it,i)=>{const tk=ticks(),k=s.id+':'+i,who=CM.room&&tk[k]?TM.memberName(tk[k]):'',hit=term&&it.nm.toLowerCase().includes(term),k2=it.src[0],t=esc(srcText(it.src));return `<li><input type="checkbox" data-k="${k}" ${tk[k]?'checked':''} aria-label="${esc(it.nm)}"><span class="ico" style="${icoPos(slug(it.nm))}" aria-hidden="true"></span><div><div class="nm">${hit?'<mark>':''}${esc(it.nm)}${hit?'</mark>':''}${it.q>1?` <em>×${it.q}</em>`:''}${who?` <span class="who">· ${esc(who)}</span>`:''}</div><div class="src">${k2==='b'?`<span class="buy">${tx.buy}</span> ${t}`:k2==='h'?`<span class="hint">${t}</span>`:`${tx.find} ${t}`}</div></div></li>`}).join('')}</ul>
+   <div class="money"><span>${tx.fence}: ${money(s.fence)}<br>${tx.crate}: ${money(s.crate)}</span><span class="gain">${tx.gain}<br><b>+${money(s.crate-s.fence)}</b></span></div></article>`}).join(''):`<div class="empty">${tx.empty}</div>`;
+  const done=sets.filter(s=>prog(s)===1).length,all=sets.reduce((a,s)=>a+s.list.length,0),got=Object.values(ticks()).filter(Boolean).length;
+  document.getElementById('kDone').textContent=done+' / 34';
+  document.getElementById('kItems').textContent=got+' / '+all;
+}
+function info(){
+  const m=money;
+  document.getElementById('info').innerHTML=`<div><h2>${tx.ch}</h2><p>${tx.chP}</p>
+  <table class="stack"><thead><tr><th>${tx.what}</th><th class="r">${tx.chance}</th></tr></thead><tbody>
+  <tr><td data-l="${tx.what}">${tx.r1}</td><td class="r" data-l="${tx.chance}">100%</td></tr>
+  <tr><td data-l="${tx.what}">${tx.r2}</td><td class="r" data-l="${tx.chance}">50%</td></tr>
+  <tr><td data-l="${tx.what}">${tx.r3}</td><td class="r" data-l="${tx.chance}">${tx.srv}</td></tr></tbody></table>
+  <p class="note">${tx.chN}</p></div>
+  <div><h2>${tx.co}</h2><table class="stack"><thead><tr><th>${tx.what}</th><th class="r">${tx.open}</th><th class="r">${tx.crate}</th></tr></thead><tbody>
+  ${[[tx.c1,5000,15000,50000],[tx.c2,25000,34000,50000],[tx.c3,50000,100000,150000],[tx.c4,100000,250000,500000]].map(r=>`<tr><td data-l="${tx.what}">${r[0]}</td><td class="r" data-l="${tx.open}">${m(r[1])} + ${m(r[2])}</td><td class="r" data-l="${tx.crate}">${m(r[3])}</td></tr>`).join('')}
+  </tbody></table><p>${tx.coP}</p><p class="note"><span class="big">×7</span><br>${tx.coN}</p></div>`;
+}
+function setLang(l){
+  lang=l;tx=L[l];
+  document.documentElement.lang=l;document.title=tx.title;
+  document.querySelectorAll('[data-i]').forEach(e=>{if(tx[e.dataset.i]!=null)e.textContent=tx[e.dataset.i]});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  q.placeholder=tx.q;q.setAttribute('aria-label',tx.q);
+  [tx.s1,tx.s2,tx.s3].forEach((t,i)=>sort.options[i].textContent=t);
+  reset.textContent=tx.reset;delete reset.dataset.c;
+  drawTabs();info();render();
+}
+document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+CM.on('lang',setLang);CM.on('room',render);
+grid.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked;if(CM.room){TM.setTick(k,on);const tk=CM.room.ticks||(CM.room.ticks={});if(on)tk[k]=TM.user.uid;else delete tk[k]}else{st[k]=on;if(!on)delete st[k];save()}render()});
+q.addEventListener('input',render);sort.addEventListener('change',render);hide.addEventListener('change',render);
+reset.addEventListener('click',function(){if(this.dataset.c){if(CM.room){TM.clearTicks();CM.room.ticks={}}else{st={};save()}this.textContent=tx.reset;delete this.dataset.c;render()}else{this.dataset.c=1;this.textContent=tx.reset2}});
+setLang(lang);
+}
+</script>
+</body>
+</html>
