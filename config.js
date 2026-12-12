@@ -25,4 +25,8 @@ window.DONATE = [
 
 // Банковский перевод: IBAN появится в блоке «Поддержать проект» с кнопкой «Копировать».
 // holder — имя получателя (можно оставить пустым ""), bic — по желанию.
-window.IBAN = { iban: "IT90D3608105138227293027308", holder: "Mykola Boiko", bic: "" };
+window.IBAN = { iban: "IT90D3608105138227293027308", holder: "", bic: "" };
+
+// Статистика посещений (Google Analytics через Firebase). Код смотрите в Firebase:
+// Project settings → Your apps → measurementId. Поставьте null, чтобы выключить счётчик.
+window.GA_ID = "G-EHL3L89MM1";
