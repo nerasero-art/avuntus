@@ -54,15 +54,24 @@ button,input{font:inherit;color:inherit}
 .chips button[aria-pressed=true]{background:#eef0f3;color:#14161a;border-color:#eef0f3}
 .src{font-size:14px;color:var(--mute);margin:4px 0 14px}.src a{color:#e9c46a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
-.bc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,#e9c46a);padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px}
-.bc:hover{border-color:#3a414c;border-top-color:var(--rc,#e9c46a)}
-.bc h3{font-size:18px;line-height:1.15}
+.bc{background:#16120f;border:1px solid #2a221c;border-radius:14px;padding:16px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.bc:hover{border-color:#e9c46a;transform:translateY(-2px)}
+.bc h3{font:clamp(18px,2.2vw,21px)/1.15 "Russo One",sans-serif;color:#fff}.bc:hover h3{color:#f0b429}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:12px;padding:3px 8px;border-radius:10px;background:#1e2127;color:#cfd4dc}
-.tag.r{background:var(--rc);color:#14161a;font-weight:700}
-.ics{display:flex;flex-wrap:wrap;gap:4px}
-.ics img,.ics span{width:44px;height:44px;border-radius:4px;background:#121417}
+.tag{font:700 11px/1 Rubik,sans-serif;padding:6px 9px;border-radius:6px;background:#1c2233;color:#7fb0ff;border:1px solid #2c3a5a;text-transform:uppercase;letter-spacing:.03em}
+.tag.r{background:var(--rc);border-color:var(--rc);color:#14161a}
+.tag.t{background:#2a2622;border-color:#3a332c;color:#e6e0d6}
+.inv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#110d0b;border:1px solid #241d18;border-radius:12px;max-width:340px;width:100%;align-self:center}
+.cell{aspect-ratio:1;border-radius:8px;background:#1d1814;border:1px solid #3a322b;display:grid;place-items:center;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:contain}
+.cell.e{background:#15110e;border-color:#221b16}
+.cell.dim img{opacity:.4;filter:grayscale(.4)}
+.foot2{display:flex;align-items:center;gap:8px;border-top:1px solid #241d18;padding-top:10px;font-size:13px;color:#9a948c}
+.foot2 .av{width:26px;height:26px;border-radius:50%;border:1px solid #3a332c;display:grid;place-items:center;font-size:13px}
+.foot2 a{margin-left:auto;color:#e9c46a;text-decoration:none}
 .by{font-size:12px;color:var(--mute)}
+.h2{font-size:clamp(20px,3vw,26px);margin:22px 0 6px}
+.bc .ext{font-size:12px;color:#e9c46a;text-decoration:none;align-self:flex-start}
 .empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);grid-column:1/-1}
 .dlg{position:fixed;inset:0;z-index:80;background:#000b;display:grid;place-items:end center}
 @media(min-width:760px){.dlg{place-items:center;padding:20px}}
@@ -74,8 +83,9 @@ button,input{font:inherit;color:inherit}
 .fr label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .fr input,.fr select,textarea{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);background:#0c0e11;color:inherit;font:inherit;border-radius:4px}
 textarea{min-height:90px;padding:10px 12px;resize:vertical}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 14px}
-.sl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#1b1e23;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-height:104px;font-size:12px;color:var(--mute);text-align:center}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,124px));justify-content:center;gap:8px;margin:6px 0 14px;padding:12px;background:#110d0b;border:1px solid #241d18;border-radius:12px}
+.sl.mt{grid-column:2}
+.sl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#1d1814;border:1px solid #3a322b;border-radius:8px;cursor:pointer;min-height:104px;font-size:12px;color:var(--mute);text-align:center}
 .sl:hover{border-color:#e9c46a}
 .sl img,.sl i{width:64px;height:64px}.sl i{display:grid;place-items:center;font-style:normal;font-size:26px;color:#4a515c;border:2px dashed #3a414c;border-radius:6px}
 .sl b{color:#e6e8eb;font-weight:500;font-size:12px;line-height:1.15}
@@ -106,6 +116,8 @@ footer{color:var(--mute)}
   <div class="chips" id="conts"></div>
   <p class="src" id="src"></p>
   <div id="state"></div>
+  <h2 class="h2" id="recH"></h2><p class="src" id="recS"></p><div class="grid" id="rec"></div>
+  <h2 class="h2" id="mineH"></h2>
   <div class="grid" id="grid"></div>
 </div></main>
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
@@ -117,9 +129,17 @@ footer{color:var(--mute)}
 {
 const SLOTS=[['weapon','weapon'],['off','off'],['head','head'],['armor','armor'],['shoes','shoes'],['cape','cape'],['bag','bag'],['mount','mount'],['food','food'],['potion','potion']];
 const ROLES=['tank','heal','mdps','rdps','sup'],RCOL={tank:'#3b8fe9',heal:'#5fd93a',mdps:'#e0242f',rdps:'#e9a23b',sup:'#a35be0'};
-const CONT=['zvz','small','gank','dung','aval','pve','solo'];
+const CONT=['zvz','small','gank','dung','aval','mist','pve','solo'];
+/* Топ-білди: набори предметів із добірки albiononlinebuilds.com (лише склад, без їхніх описів) */
+const REC=[
+{id:'rec-deathgivers',n:'Deathgivers — Mists',r:'mdps',c:'mist',t:8,e:0,s:{weapon:'2H_DUALSICKLE_UNDEAD',head:'HEAD_LEATHER_MORGANA',armor:'ARMOR_LEATHER_SET1',shoes:'SHOES_CLOTH_SET1',cape:'CAPEITEM_UNDEAD',potion:'POTION_HEAL',food:'MEAL_STEW_FISH'},src:'https://www.albiononlinebuilds.com/ru/build/deathgivers-mist'},
+{id:'rec-badon-mist',n:'Badon Bow — Mists',r:'rdps',c:'mist',t:8,e:0,s:{weapon:'2H_BOW_KEEPER',head:'HEAD_CLOTH_AVALON',armor:'ARMOR_LEATHER_SET3',shoes:'SHOES_PLATE_SET1',cape:'CAPEITEM_UNDEAD',potion:'POTION_HEAL',food:'MEAL_STEW_FISH'},src:'https://www.albiononlinebuilds.com/ru/build/badon-mist'},
+{id:'rec-dualswords',n:'Dual Swords — Mists',r:'mdps',c:'mist',t:8,e:0,s:{weapon:'2H_DUALSWORD',head:'HEAD_PLATE_AVALON',armor:'ARMOR_LEATHER_SET1',shoes:'SHOES_LEATHER_SET3',cape:'CAPEITEM_SMUGGLER',potion:'POTION_HEAL',food:'MEAL_ROAST_FISH'},src:'https://www.albiononlinebuilds.com/ru/build/dual-swords-mist'},
+{id:'rec-badon-ow',n:'Badon Bow — Open World',r:'rdps',c:'solo',t:8,e:0,s:{weapon:'2H_BOW_KEEPER',head:'HEAD_PLATE_SET3',armor:'ARMOR_LEATHER_SET3',shoes:'SHOES_PLATE_SET1',cape:'CAPEITEM_UNDEAD',potion:'POTION_CLEANSE',food:'MEAL_ROAST'},src:'https://www.albiononlinebuilds.com/ru/build/badon-openworld'},
+{id:'rec-battleaxe',n:'Battleaxe — Open World',r:'mdps',c:'solo',t:8,e:0,s:{weapon:'MAIN_AXE',off:'OFF_TORCH',head:'HEAD_LEATHER_SET1',armor:'ARMOR_CLOTH_SET2',shoes:'SHOES_PLATE_SET1',cape:'CAPEITEM_FW_LYMHURST',bag:'BAG',potion:'POTION_REVIVE',food:'MEAL_OMELETTE'},src:'https://www.albiononlinebuilds.com/ru/build/battle-axe-build'},
+{id:'rec-lifecurse',n:'Lifecurse Staff — Mists',r:'rdps',c:'mist',t:8,e:0,s:{weapon:'MAIN_CURSEDSTAFF_UNDEAD',off:'OFF_DEMONSKULL_HELL',head:'HEAD_CLOTH_AVALON',armor:'ARMOR_LEATHER_SET3',shoes:'SHOES_PLATE_SET1',cape:'CAPEITEM_UNDEAD',potion:'POTION_HEAL',food:'MEAL_ROAST_FISH'},src:'https://www.albiononlinebuilds.com/ru/build/life-curse-mist'}];
 const L={
-uk:{title:'Білди Albion',sub:'Збирайте білди для команди: зброя, броня, плащ, маунт, їжа й зілля з іконками гри. У кімнаті команди білди спільні, без команди — зберігаються у вашому браузері.',add:'+ Новий білд',all:'Усі',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рендж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Мала група',gank:'Ганк',dung:'Данжі',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
+uk:{me:'Мій білд',recT:'Топ-білди',recS:'Склад популярних білдів із добірки',mine:'Білди команди',src2:'Джерело →',title:'Білди Albion',sub:'Збирайте білди для команди: зброя, броня, плащ, маунт, їжа й зілля з іконками гри. У кімнаті команди білди спільні, без команди — зберігаються у вашому браузері.',add:'+ Новий білд',all:'Усі',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рендж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Мала група',gank:'Ганк',dung:'Данжі',mist:'Тумани',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
 slot:{weapon:'Зброя',off:'Друга рука',head:'Голова',armor:'Броня',shoes:'Взуття',cape:'Плащ',bag:'Сумка',mount:'Маунт',food:'Їжа',potion:'Зілля'},
 srcRoom:'Білди кімнати «{r}» — їх бачить уся команда.',srcLocal:'Білди зберігаються в цьому браузері. Щоб ділитися з командою, увійдіть у кімнату на сторінці',srcLink:'«Команда»',
 empty:'Білдів поки немає. Натисніть «+ Новий білд».',loadItems:'Завантажую список предметів…',errItems:'Не вдалося завантажити список предметів. Перевірте інтернет і оновіть сторінку.',
@@ -129,7 +149,7 @@ pick:'Виберіть предмет',search:'Пошук англійською
 cItem:'Предмет',cCity:'Найдешевше',cTotal:'Разом',cNo:'немає цін',cLoad:'Рахую…',cErr:'Сервер цін не відповідає.',cNote:'Найнижча ціна продажу серед міст (без Чорного ринку), звичайна якість, сервер — як на сторінці «Ринок».',
 by:'додав',newB:'Новий білд',edit:'Білд',
 foot:'Фанатський сайт команди Aventus, не пов’язаний із Sandbox Interactive. Список предметів — Albion Online Data Project, іконки — Render API Albion Online.'},
-ru:{title:'Билды Albion',sub:'Собирайте билды для команды: оружие, броня, плащ, маунт, еда и зелья с иконками игры. В комнате команды билды общие, без команды — хранятся в вашем браузере.',add:'+ Новый билд',all:'Все',role:{tank:'Танк',heal:'Хил',mdps:'Мили ДД',rdps:'Рейндж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Малая группа',gank:'Ганк',dung:'Данжи',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
+ru:{me:'Мой билд',recT:'Топ-билды',recS:'Состав популярных билдов из подборки',mine:'Билды команды',src2:'Источник →',title:'Билды Albion',sub:'Собирайте билды для команды: оружие, броня, плащ, маунт, еда и зелья с иконками игры. В комнате команды билды общие, без команды — хранятся в вашем браузере.',add:'+ Новый билд',all:'Все',role:{tank:'Танк',heal:'Хил',mdps:'Мили ДД',rdps:'Рейндж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Малая группа',gank:'Ганк',dung:'Данжи',mist:'Туманы',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
 slot:{weapon:'Оружие',off:'Вторая рука',head:'Голова',armor:'Броня',shoes:'Обувь',cape:'Плащ',bag:'Сумка',mount:'Маунт',food:'Еда',potion:'Зелье'},
 srcRoom:'Билды комнаты «{r}» — их видит вся команда.',srcLocal:'Билды хранятся в этом браузере. Чтобы делиться с командой, войдите в комнату на странице',srcLink:'«Команда»',
 empty:'Билдов пока нет. Нажмите «+ Новый билд».',loadItems:'Загружаю список предметов…',errItems:'Не удалось загрузить список предметов. Проверьте интернет и обновите страницу.',
@@ -139,7 +159,7 @@ pick:'Выберите предмет',search:'Поиск на английск�
 cItem:'Предмет',cCity:'Дешевле всего',cTotal:'Итого',cNo:'нет цен',cLoad:'Считаю…',cErr:'Сервер цен не отвечает.',cNote:'Самая низкая цена продажи среди городов (без Чёрного рынка), обычное качество, сервер — как на странице «Рынок».',
 by:'добавил',newB:'Новый билд',edit:'Билд',
 foot:'Фанатский сайт команды Aventus, не связан с Sandbox Interactive. Список предметов — Albion Online Data Project, иконки — Render API Albion Online.'},
-be:{title:'Білды Albion',sub:'Збірайце білды для каманды: зброя, браня, плашч, маўнт, ежа і зеллі з іконкамі гульні. У пакоі каманды білды агульныя, без каманды — захоўваюцца ў вашым браўзеры.',add:'+ Новы білд',all:'Усе',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рэйндж ДД',sup:'Сапорт'},cont:{zvz:'ZvZ',small:'Малая група',gank:'Ганк',dung:'Данжы',aval:'Авалон',pve:'PvE / фарм',solo:'Сола'},
+be:{me:'Мой білд',recT:'Топ-білды',recS:'Склад папулярных білдаў з падборкі',mine:'Білды каманды',src2:'Крыніца →',title:'Білды Albion',sub:'Збірайце білды для каманды: зброя, браня, плашч, маўнт, ежа і зеллі з іконкамі гульні. У пакоі каманды білды агульныя, без каманды — захоўваюцца ў вашым браўзеры.',add:'+ Новы білд',all:'Усе',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рэйндж ДД',sup:'Сапорт'},cont:{zvz:'ZvZ',small:'Малая група',gank:'Ганк',dung:'Данжы',mist:'Туманы',aval:'Авалон',pve:'PvE / фарм',solo:'Сола'},
 slot:{weapon:'Зброя',off:'Другая рука',head:'Галава',armor:'Браня',shoes:'Абутак',cape:'Плашч',bag:'Сумка',mount:'Маўнт',food:'Ежа',potion:'Зелле'},
 srcRoom:'Білды пакоя «{r}» — іх бачыць уся каманда.',srcLocal:'Білды захоўваюцца ў гэтым браўзеры. Каб дзяліцца з камандай, увайдзіце ў пакой на старонцы',srcLink:'«Каманда»',
 empty:'Білдаў пакуль няма. Націсніце «+ Новы білд».',loadItems:'Загружаю спіс прадметаў…',errItems:'Не ўдалося загрузіць спіс прадметаў. Праверце інтэрнэт і абнавіце старонку.',
@@ -149,7 +169,7 @@ pick:'Выберыце прадмет',search:'Пошук па-англійск�
 cItem:'Прадмет',cCity:'Танней за ўсё',cTotal:'Разам',cNo:'няма цэн',cLoad:'Лічу…',cErr:'Сервер цэн не адказвае.',cNote:'Самая нізкая цана продажу сярод гарадоў (без Чорнага рынку), звычайная якасць, сервер — як на старонцы «Рынак».',
 by:'дадаў',newB:'Новы білд',edit:'Білд',
 foot:'Фанацкі сайт каманды Aventus, не звязаны з Sandbox Interactive. Спіс прадметаў — Albion Online Data Project, іконкі — Render API Albion Online.'},
-it:{title:'Build Albion',sub:'Crea build per il team: arma, armatura, mantello, cavalcatura, cibo e pozioni con le icone del gioco. Nella stanza del team le build sono condivise, senza team restano nel tuo browser.',add:'+ Nuova build',all:'Tutte',role:{tank:'Tank',heal:'Healer',mdps:'DPS mischia',rdps:'DPS distanza',sup:'Support'},cont:{zvz:'ZvZ',small:'Piccolo gruppo',gank:'Gank',dung:'Dungeon',aval:'Avalon',pve:'PvE / farm',solo:'Solo'},
+it:{me:'La mia build',recT:'Build top',recS:'Composizione delle build popolari dalla raccolta di',mine:'Build del team',src2:'Fonte →',title:'Build Albion',sub:'Crea build per il team: arma, armatura, mantello, cavalcatura, cibo e pozioni con le icone del gioco. Nella stanza del team le build sono condivise, senza team restano nel tuo browser.',add:'+ Nuova build',all:'Tutte',role:{tank:'Tank',heal:'Healer',mdps:'DPS mischia',rdps:'DPS distanza',sup:'Support'},cont:{zvz:'ZvZ',small:'Piccolo gruppo',gank:'Gank',dung:'Dungeon',mist:'Nebbie',aval:'Avalon',pve:'PvE / farm',solo:'Solo'},
 slot:{weapon:'Arma',off:'Mano secondaria',head:'Testa',armor:'Armatura',shoes:'Scarpe',cape:'Mantello',bag:'Borsa',mount:'Cavalcatura',food:'Cibo',potion:'Pozione'},
 srcRoom:'Build della stanza «{r}»: le vede tutto il team.',srcLocal:'Le build restano in questo browser. Per condividerle con il team entra in una stanza nella pagina',srcLink:'«Team»',
 empty:'Ancora nessuna build. Tocca «+ Nuova build».',loadItems:'Carico la lista degli oggetti…',errItems:'Impossibile caricare la lista degli oggetti. Controlla la connessione e ricarica la pagina.',
@@ -159,7 +179,7 @@ pick:'Scegli un oggetto',search:'Cerca in inglese o russo…',none:'Nessun risul
 cItem:'Oggetto',cCity:'Più economico',cTotal:'Totale',cNo:'nessun prezzo',cLoad:'Calcolo…',cErr:'Il server dei prezzi non risponde.',cNote:'Prezzo di vendita più basso tra le città (senza Mercato Nero), qualità normale, server come nella pagina «Mercato».',
 by:'aggiunta da',newB:'Nuova build',edit:'Build',
 foot:'Sito fan del team Aventus, non affiliato a Sandbox Interactive. Lista oggetti — Albion Online Data Project, icone — Render API di Albion Online.'},
-en:{title:'Albion builds',sub:'Put together builds for the team: weapon, armor, cape, mount, food and potions with in-game icons. In a team room builds are shared; without a team they stay in your browser.',add:'+ New build',all:'All',role:{tank:'Tank',heal:'Healer',mdps:'Melee DPS',rdps:'Ranged DPS',sup:'Support'},cont:{zvz:'ZvZ',small:'Small scale',gank:'Ganking',dung:'Dungeons',aval:'Avalon',pve:'PvE / farming',solo:'Solo'},
+en:{me:'My build',recT:'Top builds',recS:'Item sets of popular builds from the list on',mine:'Team builds',src2:'Source →',title:'Albion builds',sub:'Put together builds for the team: weapon, armor, cape, mount, food and potions with in-game icons. In a team room builds are shared; without a team they stay in your browser.',add:'+ New build',all:'All',role:{tank:'Tank',heal:'Healer',mdps:'Melee DPS',rdps:'Ranged DPS',sup:'Support'},cont:{zvz:'ZvZ',small:'Small scale',gank:'Ganking',dung:'Dungeons',mist:'Mists',aval:'Avalon',pve:'PvE / farming',solo:'Solo'},
 slot:{weapon:'Weapon',off:'Off-hand',head:'Head',armor:'Armor',shoes:'Shoes',cape:'Cape',bag:'Bag',mount:'Mount',food:'Food',potion:'Potion'},
 srcRoom:'Builds of room “{r}” — the whole team sees them.',srcLocal:'Builds are saved in this browser. To share them with the team, join a room on the',srcLink:'Team page',
 empty:'No builds yet. Tap “+ New build”.',loadItems:'Loading the item list…',errItems:'Couldn’t load the item list. Check your connection and reload the page.',
@@ -194,11 +214,22 @@ function drawFilters(){
   $('conts').innerHTML=['all',...CONT].map(c=>`<button data-c="${c}" aria-pressed="${fC===c}">${esc(c==='all'?tx.all:tx.cont[c])}</button>`).join('');
   $('src').innerHTML=team.room?esc(tx.srcRoom.replace('{r}',team.room.name||team.room.code)):`${esc(tx.srcLocal)} <a href="team.html">${esc(tx.srcLink)}</a>.`;
 }
+const INV=['bag','head','cape','weapon','armor','off','potion','shoes','food'];
+const inv=b=>`<div class="inv">${INV.map(k=>{let v=b.s&&b.s[k],dim=false;if(k==='off'&&!v&&is2H(b.s&&b.s.weapon)){v=b.s.weapon;dim=true}
+  return v?`<span class="cell${dim?' dim':''}"><img src="${AO.icon(idFor(v,b.t,b.e)||'',1,128)}" alt="${esc(nameOf(v))}" title="${esc(tx.slot[k])}: ${esc(nameOf(v))}" loading="lazy"></span>`:'<span class="cell e"></span>'}).join('')}</div>`;
 const icons=b=>SLOTS.map(([k])=>b.s&&b.s[k]?`<img src="${AO.icon(idFor(b.s[k],b.t,b.e)||'',1,64)}" alt="${esc(nameOf(b.s[k]))}" title="${esc(tx.slot[k])}: ${esc(nameOf(b.s[k]))}" loading="lazy">`:'').join('');
+const okS=b=>{const o={};for(const k in b.s)if(AO.byBase(b.s[k]))o[k]=b.s[k];return o};
+function drawRec(){
+  $('recH').textContent=tx.recT;$('mineH').textContent=tx.mine;$('recS').innerHTML=`${esc(tx.recS)} <a href="https://www.albiononlinebuilds.com/ru/top-builds" target="_blank" rel="noopener">albiononlinebuilds.com</a>`;
+  if(!AO.items){$('rec').innerHTML='';return}
+  const v=REC.filter(b=>(fR==='all'||b.r===fR)&&(fC==='all'||b.c===fC)).map(b=>Object.assign({},b,{s:okS(b)}));
+  $('rec').innerHTML=v.length?v.map(b=>`<div class="bc" data-rec="${b.id}" role="button" tabindex="0" style="--rc:${RCOL[b.r]}"><div class="tags"><span class="tag">${esc(tx.cont[b.c])}</span><span class="tag r">${esc(tx.role[b.r])}</span><span class="tag t">T${b.t}.${b.e}</span></div><h3>${esc(b.n)}</h3>${inv(b)}<div class="foot2"><span class="av">★</span>albiononlinebuilds.com<a href="${b.src}" target="_blank" rel="noopener">${esc(tx.src2)}</a></div></div>`).join(''):`<p class="empty">${esc(tx.none)}</p>`;
+}
 function drawGrid(){
   if(!AO.items){$('grid').innerHTML='';return}
+  drawRec();
   const v=Object.values(all()).filter(b=>(fR==='all'||b.r===fR)&&(fC==='all'||b.c===fC)).sort((a,b)=>(b.at||0)-(a.at||0));
-  $('grid').innerHTML=v.length?v.map(b=>`<button class="bc" data-id="${esc(b.id)}" style="--rc:${RCOL[b.r]||'#e9c46a'}"><h3>${esc(b.n||tx.edit)}</h3><div class="tags"><span class="tag r">${esc(tx.role[b.r]||'')}</span><span class="tag">${esc(tx.cont[b.c]||'')}</span><span class="tag">T${b.t}${b.e?'.'+b.e:''}</span></div><div class="ics">${icons(b)}</div>${b.by&&team.room?`<span class="by">${esc(tx.by)} ${esc(team.memberName(b.by)||'')}</span>`:''}</button>`).join(''):`<p class="empty">${esc(tx.empty)}</p>`;
+  $('grid').innerHTML=v.length?v.map(b=>`<button class="bc" data-id="${esc(b.id)}" style="--rc:${RCOL[b.r]||'#e9c46a'}"><div class="tags"><span class="tag">${esc(tx.cont[b.c]||'')}</span><span class="tag r">${esc(tx.role[b.r]||'')}</span><span class="tag t">T${b.t}.${b.e||0}</span></div><h3>${esc(b.n||tx.edit)}</h3>${inv(b)}<div class="foot2"><span class="av">👤</span>${esc(b.by&&team.room?(team.memberName(b.by)||''):tx.me)}</div></button>`).join(''):`<p class="empty">${esc(tx.empty)}</p>`;
 }
 function openB(b,neu,link){cur=JSON.parse(JSON.stringify(b));cur.s=cur.s||{};isNew=!!neu;fromLink=!!link;delArm=false;costH='';drawBox();$('dlg').classList.remove('hide');document.body.style.overflow='hidden'}
 function closeB(){$('dlg').classList.add('hide');document.body.style.overflow='';cur=null;if(/^#b=/.test(location.hash))try{history.replaceState(null,'',location.pathname)}catch(e){}}
@@ -210,7 +241,7 @@ function drawBox(){
   <div><label for="fc">${esc(tx.contL)}</label><select id="fc">${CONT.map(c=>`<option value="${c}"${b.c===c?' selected':''}>${esc(tx.cont[c])}</option>`).join('')}</select></div>
   <div><label>${esc(tx.tier)}</label><div class="pills" id="ft">${[4,5,6,7,8].map(t=>`<button data-t="${t}" aria-pressed="${b.t===t}">T${t}</button>`).join('')}</div></div>
   <div><label>${esc(tx.ench)}</label><div class="pills" id="fe">${[0,1,2,3,4].map(e=>`<button data-e="${e}" aria-pressed="${b.e===e}">.${e}</button>`).join('')}</div></div></div>
-  <div class="slots">${SLOTS.map(([k])=>{const v=b.s[k],dis=k==='off'&&is2H(b.s.weapon);return `<button class="sl" data-s="${k}"${dis?' disabled':''}>${v?`<img src="${AO.icon(idFor(v,b.t,b.e)||'',1,64)}" alt="">`:'<i>+</i>'}<span>${esc(tx.slot[k])}</span>${v?`<b>${esc(nameOf(v))}</b>`:dis?`<b>${esc(tx.twoH)}</b>`:''}</button>`}).join('')}</div>
+  <div class="slots">${[...INV,'mount'].map(k=>{const v=b.s[k],dis=k==='off'&&is2H(b.s.weapon);return `<button class="sl${k==='mount'?' mt':''}" data-s="${k}"${dis?' disabled':''}>${v?`<img src="${AO.icon(idFor(v,b.t,b.e)||'',1,64)}" alt="">`:'<i>+</i>'}<span>${esc(tx.slot[k])}</span>${v?`<b>${esc(nameOf(v))}</b>`:dis?`<b>${esc(tx.twoH)}</b>`:''}</button>`}).join('')}</div>
   <textarea id="fnote" maxlength="1000" placeholder="${esc(tx.notes)}" aria-label="${esc(tx.notes)}">${esc(b.note||'')}</textarea>
   <div class="acts"><button class="pri" id="sv">${esc(fromLink?tx.saveMine:tx.save)}</button><button id="cs">${esc(tx.cost)}</button><button id="lk">${esc(tx.link)}</button>${!isNew&&!fromLink?`<button class="del" id="dl">${esc(delArm?tx.delQ:tx.del)}</button>`:''}</div>
   <div class="cost" id="costBox">${costH}</div>`;
@@ -245,6 +276,8 @@ $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('roles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;fR=b.dataset.r;drawFilters();drawGrid()});
 $('conts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;fC=b.dataset.c;drawFilters();drawGrid()});
 $('add').addEventListener('click',()=>{if(!AO.items)return;openB({id:newId(),n:'',r:fR!=='all'?fR:'mdps',c:fC!=='all'?fC:'zvz',t:8,e:0,s:{},note:''},true)});
+$('rec').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-rec]');if(!c)return;const b=REC.find(x=>x.id===c.dataset.rec);if(b){const o=Object.assign({},b,{s:okS(b),id:newId()});delete o.src;openB(o,true,true)}});
+$('rec').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('[data-rec]');if(c)c.click()}});
 $('grid').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(!c)return;const b=all()[c.dataset.id];if(b)openB(b,false)});
 $('box').addEventListener('click',e=>{
   if(e.target.closest('#xB')){closeB();return}
