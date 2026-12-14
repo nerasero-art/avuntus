@@ -4,6 +4,7 @@
 const ID=window.GA_ID;
 if(!ID||!/^G-[A-Z0-9]{4,20}$/.test(ID))return;
 const T={
+be:{t:'Мы выкарыстоўваем cookies Google Analytics, каб ведаць, колькі людзей заходзіць на сайт. Без вашай згоды статыстыка не збіраецца.',ok:'Прыняць',no:'Адхіліць',more:'Падрабязней'},
 ru:{t:'Мы используем cookies Google Analytics, чтобы знать, сколько людей заходит на сайт. Без вашего согласия статистика не собирается.',ok:'Принять',no:'Отклонить',more:'Подробнее'},
 uk:{t:'Ми використовуємо cookies Google Analytics, щоб знати, скільки людей заходить на сайт. Без вашої згоди статистика не збирається.',ok:'Прийняти',no:'Відхилити',more:'Детальніше'},
 it:{t:'Usiamo i cookie di Google Analytics per sapere quante persone visitano il sito. Senza il tuo consenso le statistiche non vengono raccolte.',ok:'Accetta',no:'Rifiuta',more:'Dettagli'},
@@ -11,7 +12,7 @@ en:{t:'We use Google Analytics cookies to know how many people visit the site. N
 const K='rr-consent';
 const get=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
 const put=v=>{try{if(v==null)localStorage.removeItem(K);else localStorage.setItem(K,v)}catch(e){}};
-const lang=()=>{let l;try{l=localStorage.getItem('rr-lang')}catch(e){}return T[l]?l:({uk:'uk',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'ru')};
+const lang=()=>{let l;try{l=localStorage.getItem('rr-lang')}catch(e){}return T[l]?l:({uk:'uk',be:'be',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'ru')};
 let loaded=false;
 function load(){
   if(loaded)return;loaded=true;

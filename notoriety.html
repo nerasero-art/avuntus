@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Відомість — Aventus</title>
+<meta name="claude:search" content="Калькулятор відомості (Notoriety) для гри ROB RUN від команди Aventus: скільки очок і скільки дій — вкрадених предметів, сейфів, бурів — потрібно, щоб піднятися до потрібного рівня, план свого пограбування і скільки заплатять Скупник і Контрабандист на кожному рівні. Сходи з п'яти рівнів, режими Solo і Mixed, чотири мови, телефон і ПК.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: штаб перед налётом — коротко, цифры крупно
+   IDEA: лестница розыска — пять ступеней, по которым поднимается банда
+   PICTURE: сами ступени уровней с отметкой «сейчас» и «цель» и крупный итог «сколько украсть»
+   COLOUR and TYPE: асфальт, красная полоса; ступени от серого к красному; Russo One + Rubik
+   LAYOUT: шапка, калькулятор (режим, уровни, лестница, итог), план налёта, деньги по уровням, пояснения */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#101215);--card:light-dark(#fff,#191c21);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5b616b,#9aa1ac);--line:light-dark(#d5d9df,#2a2f37);--red:#e0242f;--ok:#2fae5f;--l1:#6b7280;--l2:#c08a2b;--l3:#d9711c;--l4:#e04a24;--l5:#e0242f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="noto">
+
+<style>
+.top{background:#14161a;color:#eef0f3;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.ctl{display:grid;gap:14px;margin-bottom:20px}
+.lbl{font-size:14px;color:var(--mute);margin-bottom:6px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;text-align:left}
+.seg button small{display:block;font-size:12px;color:var(--mute);line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.seg button:disabled{opacity:.35;cursor:default}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;margin:6px 0 18px}
+.step{border-radius:12px 12px 6px 6px;color:#fff;padding:10px 8px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;opacity:.45;transition:opacity .25s,outline-color .25s;outline:3px solid transparent;outline-offset:2px}
+.step.in{opacity:1}.step.cur{outline-color:var(--ink)}.step.tgt{outline-color:var(--ok)}
+.step b{font:clamp(20px,4vw,30px) "Russo One",sans-serif;line-height:1}
+.step span{font-size:clamp(11px,1.6vw,14px);font-weight:700}
+.step small{font-size:clamp(10px,1.4vw,12px);opacity:.9}
+.step .tag{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--ink)}
+.res{background:#14161a;color:#eef0f3;border-radius:16px;padding:clamp(16px,3vw,26px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:center}
+.big{font:clamp(44px,9vw,76px) "Russo One",sans-serif;line-height:1;color:#ff5a63;font-variant-numeric:tabular-nums}
+.res p{margin:6px 0 0;color:#b7bdc6}
+.alts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.alts li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #2a2f37;font-size:15px}
+.alts b{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<main class="band"><div class="wrap">
+  <div class="ctl">
+    <div><span class="lbl" data-i="modeL"></span><div class="seg" id="mode"></div></div>
+    <div class="two">
+      <div><span class="lbl" data-i="curL"></span><div class="seg" id="cur"></div></div>
+      <div><span class="lbl" data-i="tgtL"></span><div class="seg" id="tgt"></div></div>
+    </div>
+  </div>
+  <div class="ladder" id="ladder" style="margin-top:30px"></div>
+  <div class="res">
+    <div><div class="big" id="bigN">0</div><p id="bigP"></p><p id="bigS" style="font-size:14px"></p></div>
+    <div><span class="lbl" style="color:#9aa1ac" data-i="orL"></span><ul class="alts" id="alts"></ul></div>
+  </div>
+</div></main>
+
+<style>
+.alt{background:var(--card);border-block:1px solid var(--line)}
+h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:8px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.plan{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.acts{list-style:none;margin:0;padding:0}
+.acts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.acts small{display:block;color:var(--mute);font-size:13px}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.stp button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer}
+.stp input{width:52px;text-align:center;border:0;background:none;font-size:16px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sum{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:12px}
+.sum b.n{display:block;font:clamp(32px,6vw,48px) "Russo One",sans-serif;font-variant-numeric:tabular-nums}
+.pbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.pbar div{height:100%;background:var(--red);transition:width .25s}
+.sum .lvl{font:22px "Russo One",sans-serif}
+.clear{margin-top:12px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;cursor:pointer}
+</style>
+<section class="band alt"><div class="wrap">
+  <h2 data-i="planT"></h2>
+  <p class="mute" data-i="planP" style="margin:0 0 14px;max-width:70ch"></p>
+  <div class="plan">
+    <ul class="acts" id="acts"></ul>
+    <div><div class="sum">
+      <span class="lbl" data-i="sumL"></span><b class="n" id="sumN">0</b>
+      <div class="lvl" id="sumLvl"></div>
+      <div class="pbar"><div id="sumBar"></div></div>
+      <div class="mute" id="sumNext" style="font-size:14px"></div>
+      <button class="clear" id="clear" data-i="clear"></button>
+    </div></div>
+  </div>
+</div></section>
+
+<style>
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:12px 0 16px}
+.money label span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.money input{width:100%;min-height:48px;padding:0 14px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{white-space:nowrap}
+@media(max-width:560px){table{font-size:14px}th,td{padding:9px 4px}td.r small{display:none}.step span{display:none}}
+tr.hl td{background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.notes{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.notes li{border-left:4px solid var(--red);padding:2px 0 2px 12px;color:var(--mute);font-size:15px}
+</style>
+<section class="band"><div class="wrap">
+  <h2 data-i="monT"></h2>
+  <p class="mute" data-i="monP" style="margin:0;max-width:70ch"></p>
+  <div class="money">
+    <label><span data-i="lootL"></span><input id="loot" type="number" inputmode="numeric" min="0" step="1000"></label>
+    <label><span data-i="cargoL"></span><input id="cargo" type="number" inputmode="numeric" min="0" step="1000"></label>
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr><th data-i="lvlH"></th><th class="r" data-i="fenceH"></th><th class="r" data-i="smugH"></th><th class="r" data-i="totH"></th></tr></thead><tbody id="mtab"></tbody></table></div>
+  <h2 style="margin-top:32px" data-i="noteT"></h2>
+  <ul class="notes" id="notes"></ul>
+</div></section>
+
+<footer class="band"><div class="wrap mute" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const TH=[0,0,200000,500000,1000000,1800000];
+const BON=[null,[0,0],[10,5],[20,10],[35,15],[50,25]];
+const COL=[null,'var(--l1)','var(--l2)','var(--l3)','var(--l4)','var(--l5)'];
+const ACT=[['steal',5000,4500],['spot',5000,4500],['camera',5000,4500],['koCop',5000,4500],['koRob',5000,4500],['door',10000,8000],['access',10000,8000],['hack',10000,9000],['drill',10000,8000],['trunk',10000,8000],['charge',10000,8000],['box',15000,12000],['arrest',15000,13000],['killRob',30000,25000],['killCop',30000,25000]];
+const MODES=[['solo',1,0],['mixS',5,0],['duo',2,1],['trio',1,1]];
+const L={
+be:{title:'Вядомасць',sub:'Палічыце, колькі трэба ўкрасці ці ўзламаць, каб падняць Вядомасць да патрэбнага ўзроўню, і колькі тады заплацяць Скупшчык і Кантрабандыст.',modeL:'Як вы гуляеце',m:{solo:['Рэжым Solo','старт: узровень 1'],mixS:['Mixed, адзін','старт: узровень 5'],duo:['Mixed, удваіх','старт: узровень 2'],trio:['Mixed, 3 і больш','старт: узровень 1']},curL:'Ваш узровень зараз',tgtL:'Патрэбны ўзровень',now:'зараз',goal:'мэта',pts:'ачкоў',need:n=>`трэба ачкоў, каб падняцца да ўзроўню ${n}`,items:(n)=>`≈ ${n} скрадзеных прадметаў, калі браць толькі іх`,top:'Вы ўжо на максімуме — узровень 5 дае +50% у Скупшчыка і +25% у Кантрабандыста.',orL:'Або прыкладна столькі адных толькі:',a:{steal:'Скрасці прадмет',spot:'Абшукаць лут-кропку або касу',camera:'Разбіць камеру',koCop:'Вырубіць капа',koRob:'Вырубіць рабаўніка',door:'Ускрыць дзверы або замок',access:'Атрымаць доступ (шклорэз і г. д.)',hack:'Узламаць панэль аховы',drill:'Паставіць бур',trunk:'Ускрыць багажнік',charge:'Зарадзіць прадмет (ключы ад ячэек, экшн-камера)',box:'Ускрыць кантэйнер або сейф',arrest:'Сарваць арышт',killRob:'Забіць рабаўніка',killCop:'Забіць капа'},each:'за раз',planT:'План налёту',planP:'Адзначце, што збіраецеся зрабіць за адзін заход у горад, — убачыце, да якога ўзроўню гэта падніме.',sumL:'Набярэце ачкоў',lvl:n=>`Узровень ${n}`,toNext:(p,n)=>`яшчэ ${p} ачкоў да ўзроўню ${n}`,max:'Максімальны ўзровень',clear:'Ачысціць план',monT:'Колькі заплацяць',monP:'Увядзіце кошт здабычы без бонусаў — табліца пакажа выплату на кожным узроўні.',lootL:'Рэчы для Скупшчыка, $',cargoL:'Груз для Кантрабандыста, $',lvlH:'Узровень',fenceH:'Скупшчык',smugH:'Кантрабандыст',totH:'Усяго',noteT:'Што важна ведаць',notes:['Продаж здабычы, абмен грузу і івэнты таксама даюць ачкі, але колькі — вырашае сервер, гэтых лічбаў няма ў адкрытым доступе. Таму на справе ўзровень можа прыйсці раней, чым паказвае калькулятар.','Гульцы заўважылі, што продаж падымае Вядомасць да таго, як лічыцца бонус: адзін вялікі продаж можа прайсці ўжо па вышэйшым узроўні.','Вядомасць скідаецца, калі вы сыходзіце з Looty Bay. Прадавайце да выхаду з горада.','Ачкі за дзеянні — з кода гульні паводле даных фанацкіх сайтаў. У кодзе два значэнні на дзеянне; прынята лічыць, што першае — для адзіночкі, другое — для групы. Стрэлы і шкода ачкоў не даюць.','Абнаўленне 10 снежня 2026 — тэставае: Kefir можа зноў змяніць стартавыя ўзроўні.'],foot:'Фанацкі сайт каманды Aventus, не звязаны з Kefir. Даныя: robrun.city, wikily.gg, robrunwikijp.com, unofficialrobrun.com, games.gg і патч ад 10.12.2026 (Steam). ROB RUN © Kefir.'},
+ru:{title:'Известность',sub:'Посчитайте, сколько нужно украсть или взломать, чтобы поднять Известность до нужного уровня, и сколько тогда заплатят Скупщик и Контрабандист.',modeL:'Как вы играете',m:{solo:['Режим Solo','старт: уровень 1'],mixS:['Mixed, один','старт: уровень 5'],duo:['Mixed, вдвоём','старт: уровень 2'],trio:['Mixed, 3 и больше','старт: уровень 1']},curL:'Ваш уровень сейчас',tgtL:'Нужный уровень',now:'сейчас',goal:'цель',pts:'очков',need:n=>`нужно очков, чтобы подняться до уровня ${n}`,items:(n)=>`≈ ${n} украденных предметов, если брать только их`,top:'Вы уже на максимуме — уровень 5 даёт +50% у Скупщика и +25% у Контрабандиста.',orL:'Или примерно столько одних только:',a:{steal:'Украсть предмет',spot:'Обыскать лут-точку или кассу',camera:'Разбить камеру',koCop:'Вырубить копа',koRob:'Вырубить грабителя',door:'Вскрыть дверь или замок',access:'Получить доступ (стеклорез и т. п.)',hack:'Взломать панель охраны',drill:'Поставить бур',trunk:'Вскрыть багажник',charge:'Зарядить предмет (ключи от ячеек, экшн-камера)',box:'Вскрыть контейнер или сейф',arrest:'Сорвать арест',killRob:'Убить грабителя',killCop:'Убить копа'},each:'за раз',planT:'План налёта',planP:'Отметьте, что собираетесь сделать за один заход в город, — увидите, до какого уровня это поднимет.',sumL:'Наберёте очков',lvl:n=>`Уровень ${n}`,toNext:(p,n)=>`ещё ${p} очков до уровня ${n}`,max:'Максимальный уровень',clear:'Очистить план',monT:'Сколько заплатят',monP:'Введите стоимость добычи без бонусов — таблица покажет выплату на каждом уровне.',lootL:'Вещи для Скупщика, $',cargoL:'Груз для Контрабандиста, $',lvlH:'Уровень',fenceH:'Скупщик',smugH:'Контрабандист',totH:'Всего',noteT:'Что важно знать',notes:['Продажа добычи, обмен груза и ивенты тоже дают очки, но сколько — решает сервер, этих чисел нет в открытом доступе. Поэтому на деле уровень может прийти раньше, чем показывает калькулятор.','Игроки заметили, что продажа поднимает Известность до того, как считается бонус: одна большая продажа может пройти уже по более высокому уровню.','Известность сбрасывается, когда вы уходите из Looty Bay. Продавайте до выхода из города.','Очки за действия — из кода игры по данным фанатских сайтов. В коде два значения на действие; принято считать, что первое — для одиночки, второе — для группы. Выстрелы и урон очков не дают.','Обновление 10 декабря 2026 — тестовое: Kefir может снова поменять стартовые уровни.'],foot:'Фанатский сайт команды Aventus, не связан с Kefir. Данные: robrun.city, wikily.gg, robrunwikijp.com, unofficialrobrun.com, games.gg и патч от 10.12.2026 (Steam). ROB RUN © Kefir.'},
+uk:{title:'Відомість',sub:'Порахуйте, скільки треба вкрасти чи зламати, щоб підняти Відомість до потрібного рівня, і скільки тоді заплатять Скупник і Контрабандист.',modeL:'Як ви граєте',m:{solo:['Режим Solo','старт: рівень 1'],mixS:['Mixed, сам','старт: рівень 5'],duo:['Mixed, удвох','старт: рівень 2'],trio:['Mixed, 3 і більше','старт: рівень 1']},curL:'Ваш рівень зараз',tgtL:'Потрібний рівень',now:'зараз',goal:'ціль',pts:'очок',need:n=>`потрібно очок, щоб піднятися до рівня ${n}`,items:(n)=>`≈ ${n} вкрадених предметів, якщо брати тільки їх`,top:'Ви вже на максимумі — рівень 5 дає +50% у Скупника і +25% у Контрабандиста.',orL:'Або приблизно стільки лише:',a:{steal:'Вкрасти предмет',spot:'Обшукати лут-точку або касу',camera:'Розбити камеру',koCop:'Вирубити копа',koRob:'Вирубити грабіжника',door:'Зламати двері або замок',access:'Отримати доступ (склоріз тощо)',hack:'Зламати панель охорони',drill:'Поставити бур',trunk:'Зламати багажник',charge:'Зарядити предмет (ключі від комірок, екшн-камера)',box:'Зламати контейнер або сейф',arrest:'Зірвати арешт',killRob:'Вбити грабіжника',killCop:'Вбити копа'},each:'за раз',planT:'План нальоту',planP:'Позначте, що збираєтеся зробити за один захід у місто, — побачите, до якого рівня це підніме.',sumL:'Наберете очок',lvl:n=>`Рівень ${n}`,toNext:(p,n)=>`ще ${p} очок до рівня ${n}`,max:'Максимальний рівень',clear:'Очистити план',monT:'Скільки заплатять',monP:'Введіть вартість здобичі без бонусів — таблиця покаже виплату на кожному рівні.',lootL:'Речі для Скупника, $',cargoL:'Вантаж для Контрабандиста, $',lvlH:'Рівень',fenceH:'Скупник',smugH:'Контрабандист',totH:'Разом',noteT:'Що важливо знати',notes:['Продаж здобичі, обмін вантажу та івенти теж дають очки, але скільки — вирішує сервер, цих чисел немає у відкритому доступі. Тому насправді рівень може прийти раніше, ніж показує калькулятор.','Гравці помітили, що продаж піднімає Відомість до того, як рахується бонус: один великий продаж може пройти вже за вищим рівнем.','Відомість скидається, коли ви йдете з Looty Bay. Продавайте до виходу з міста.','Очки за дії — з коду гри за даними фанатських сайтів. У коді два значення на дію; прийнято вважати, що перше — для одинака, друге — для групи. Постріли й шкода очок не дають.','Оновлення 10 грудня 2026 — тестове: Kefir може знову змінити стартові рівні.'],foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir. Дані: robrun.city, wikily.gg, robrunwikijp.com, unofficialrobrun.com, games.gg і патч від 10.12.2026 (Steam). ROB RUN © Kefir.'},
+it:{title:'Notorietà',sub:'Calcola quanto devi rubare o scassinare per portare la Notorietà al livello che ti serve, e quanto pagheranno Ricettatore e Contrabbandiere.',modeL:'Come giochi',m:{solo:['Modalità Solo','inizio: livello 1'],mixS:['Mixed, da solo','inizio: livello 5'],duo:['Mixed, in due','inizio: livello 2'],trio:['Mixed, 3 o più','inizio: livello 1']},curL:'Il tuo livello ora',tgtL:'Livello che ti serve',now:'ora',goal:'obiettivo',pts:'punti',need:n=>`punti necessari per salire al livello ${n}`,items:(n)=>`≈ ${n} oggetti rubati, se prendi solo quelli`,top:'Sei già al massimo: il livello 5 dà +50% dal Ricettatore e +25% dal Contrabbandiere.',orL:'Oppure circa altrettanti di soli:',a:{steal:'Rubare un oggetto',spot:'Perquisire un punto loot o una cassa',camera:'Rompere una telecamera',koCop:'Stendere un poliziotto',koRob:'Stendere un rapinatore',door:'Scassinare porta o serratura',access:'Ottenere l’accesso (tagliavetro ecc.)',hack:'Hackerare un pannello di sicurezza',drill:'Piazzare un trapano',trunk:'Forzare un bagagliaio',charge:'Caricare un oggetto (chiavi cassette, action cam)',box:'Aprire un contenitore o una cassaforte',arrest:'Impedire un arresto',killRob:'Uccidere un rapinatore',killCop:'Uccidere un poliziotto'},each:'a volta',planT:'Piano del colpo',planP:'Segna cosa farai in una sola visita in città e vedrai a che livello ti porta.',sumL:'Punti che farai',lvl:n=>`Livello ${n}`,toNext:(p,n)=>`ancora ${p} punti al livello ${n}`,max:'Livello massimo',clear:'Svuota il piano',monT:'Quanto ti pagano',monP:'Inserisci il valore del bottino senza bonus: la tabella mostra il pagamento a ogni livello.',lootL:'Oggetti per il Ricettatore, $',cargoL:'Carico per il Contrabbandiere, $',lvlH:'Livello',fenceH:'Ricettatore',smugH:'Contrabbandiere',totH:'Totale',noteT:'Da sapere',notes:['Anche vendere il bottino, scambiare carichi e gli eventi danno punti, ma quanti lo decide il server e i numeri non sono pubblici. Quindi in pratica il livello può arrivare prima di quanto mostra il calcolatore.','I giocatori hanno notato che la vendita alza la Notorietà prima del calcolo del bonus: una grossa vendita può già passare al livello superiore.','La Notorietà si azzera quando lasci Looty Bay. Vendi prima di uscire dalla città.','I punti per azione vengono dal codice di gioco secondo i siti dei fan. Il codice ha due valori per azione; si ritiene che il primo sia per chi gioca da solo e il secondo per il gruppo. Spari e danni non danno punti.','L’aggiornamento del 10 dicembre 2026 è un test: Kefir può cambiare di nuovo i livelli iniziali.'],foot:'Sito fan del team Aventus, non affiliato a Kefir. Dati: robrun.city, wikily.gg, robrunwikijp.com, unofficialrobrun.com, games.gg e patch del 10.12.2026 (Steam). ROB RUN © Kefir.'},
+en:{title:'Notoriety',sub:'Work out how much you need to steal or crack to raise Notoriety to the level you want, and what the Fence and Smuggler will pay then.',modeL:'How you play',m:{solo:['Solo mode','start: level 1'],mixS:['Mixed, alone','start: level 5'],duo:['Mixed, duo','start: level 2'],trio:['Mixed, 3 or more','start: level 1']},curL:'Your level now',tgtL:'Level you want',now:'now',goal:'goal',pts:'points',need:n=>`points needed to reach level ${n}`,items:(n)=>`≈ ${n} stolen items, if you only take items`,top:'You’re already at the top — level 5 gives +50% at the Fence and +25% at the Smuggler.',orL:'Or roughly this many of just:',a:{steal:'Steal an item',spot:'Search a loot spot or register',camera:'Break a camera',koCop:'Knock out a cop',koRob:'Knock out a robber',door:'Unlock a door or lock',access:'Gain access (glass cutter etc.)',hack:'Hack a security panel',drill:'Place a drill',trunk:'Breach a car trunk',charge:'Charge an item (deposit box keys, action cam)',box:'Open a container or safe',arrest:'Stop an arrest',killRob:'Kill a robber',killCop:'Kill a cop'},each:'each',planT:'Heist plan',planP:'Mark what you plan to do in one city visit and see which level it gets you to.',sumL:'Points you’ll earn',lvl:n=>`Level ${n}`,toNext:(p,n)=>`${p} more points to level ${n}`,max:'Top level',clear:'Clear plan',monT:'What you get paid',monP:'Enter the value of your haul before bonuses — the table shows the payout at each level.',lootL:'Items for the Fence, $',cargoL:'Cargo for the Smuggler, $',lvlH:'Level',fenceH:'Fence',smugH:'Smuggler',totH:'Total',noteT:'Good to know',notes:['Selling loot, exchanging cargo and events also give points, but the server decides how many and the numbers aren’t public. So in practice you may level up sooner than the calculator shows.','Players noticed that selling raises Notoriety before the bonus is applied: one big sale can already pay at a higher level.','Notoriety resets when you leave Looty Bay. Sell before you leave the city.','Points per action come from the game code as reported by fan sites. The code has two values per action; the first is taken to be for solo players and the second for groups. Shots and damage give no points.','The 10 December 2026 update is a test: Kefir may change starting levels again.'],foot:'Fan site for team Aventus, not affiliated with Kefir. Data: robrun.city, wikily.gg, robrunwikijp.com, unofficialrobrun.com, games.gg and the 10.12.2026 patch (Steam). ROB RUN © Kefir.'}};
+const LOC={ru:'ru-RU',uk:'uk-UA',be:'be-BY',it:'it-IT',en:'en-US'};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc;
+let S={mode:'trio',cur:1,tgt:5,plan:{},loot:100000,cargo:150000};
+try{Object.assign(S,JSON.parse(CM.get('rr-noto')||'{}'))}catch(e){}
+if(!MODES.some(m=>m[0]===S.mode))S.mode='trio';
+const save=()=>CM.put('rr-noto',JSON.stringify(S));
+let tx=L[CM.lang];
+const nf=v=>Math.round(v).toLocaleString(LOC[CM.lang]);
+const money=v=>'$'+nf(v);
+const mode=()=>MODES.find(m=>m[0]===S.mode);
+const col=()=>mode()[2]?2:1;
+const lvlOf=p=>{let l=1;for(let i=2;i<=5;i++)if(p>=TH[i])l=i;return l};
+function drawCtl(){
+  $('mode').innerHTML=MODES.map(([k])=>`<button data-m="${k}" aria-pressed="${S.mode===k}">${esc(tx.m[k][0])}<small>${esc(tx.m[k][1])}</small></button>`).join('');
+  $('cur').innerHTML=[1,2,3,4,5].map(n=>`<button data-c="${n}" aria-pressed="${S.cur===n}">${n}</button>`).join('');
+  $('tgt').innerHTML=[2,3,4,5].map(n=>`<button data-t="${n}" aria-pressed="${S.tgt===n}" ${n<=S.cur?'disabled':''}>${n}</button>`).join('');
+}
+function drawLadder(){
+  $('ladder').innerHTML=[1,2,3,4,5].map(n=>{const h=60+n*22,inR=n>=S.cur&&n<=Math.max(S.tgt,S.cur);
+    return `<div class="step${inR?' in':''}${n===S.cur?' cur':''}${n===S.tgt&&S.tgt>S.cur?' tgt':''}" style="background:${COL[n]};min-height:${h}px">${n===S.cur?`<span class="tag">${esc(tx.now)}</span>`:n===S.tgt&&S.tgt>S.cur?`<span class="tag" style="color:var(--ok)">${esc(tx.goal)}</span>`:''}<b>${n}</b><span>+${BON[n][0]}% · +${BON[n][1]}%</span><small>${n>1?nf(TH[n]):'0'}</small></div>`}).join('');
+}
+function drawRes(){
+  const c=col();
+  if(S.cur>=5){$('bigN').textContent='5';$('bigP').textContent=tx.top;$('bigS').textContent='';$('alts').innerHTML='';return}
+  const need=TH[S.tgt]-TH[S.cur];
+  $('bigN').textContent=nf(need);$('bigP').textContent=tx.need(S.tgt);
+  $('bigS').textContent=tx.items(nf(Math.ceil(need/ACT[0][c])));
+  $('alts').innerHTML=['box','drill','hack','trunk','arrest','killRob'].map(k=>{const a=ACT.find(x=>x[0]===k);return `<li><span>${esc(tx.a[k])}</span><b>≈ ${nf(Math.ceil(need/a[c]))}</b></li>`}).join('');
+}
+function drawPlan(){
+  const c=col();
+  $('acts').innerHTML=ACT.map(([k,s,g])=>`<li><div>${esc(tx.a[k])}<small>${nf(c===1?s:g)} ${esc(tx.pts)} ${esc(tx.each)}</small></div><span class="stp"><button data-d="-1" data-k="${k}" aria-label="−">−</button><input data-k="${k}" type="number" inputmode="numeric" min="0" max="999" value="${S.plan[k]||0}" aria-label="${esc(tx.a[k])}"><button data-d="1" data-k="${k}" aria-label="+">+</button></span></li>`).join('');
+  drawSum();
+}
+function drawSum(){
+  const c=col();const p=ACT.reduce((a,[k,s,g])=>a+(S.plan[k]||0)*(c===1?s:g),0);
+  const total=TH[S.cur]+p,l=lvlOf(total);
+  $('sumN').textContent=nf(p);$('sumLvl').textContent=tx.lvl(l);$('sumLvl').style.color=COL[l];
+  if(l>=5){$('sumBar').style.width='100%';$('sumNext').textContent=tx.max}
+  else{const a=TH[l],b=TH[l+1];$('sumBar').style.width=(100*(total-a)/(b-a)).toFixed(1)+'%';$('sumNext').textContent=tx.toNext(nf(b-total),l+1)}
+}
+function drawMoney(){
+  if(document.activeElement!==$('loot'))$('loot').value=S.loot;if(document.activeElement!==$('cargo'))$('cargo').value=S.cargo;
+  const lo=Math.max(0,+S.loot||0),ca=Math.max(0,+S.cargo||0);
+  $('mtab').innerHTML=[1,2,3,4,5].map(n=>{const f=lo*(1+BON[n][0]/100),s=ca*(1+BON[n][1]/100);return `<tr class="${n===S.tgt&&S.tgt>S.cur||(S.cur>=5&&n===5)?'hl':''}"><td><i class="dot" style="background:${COL[n]}"></i>${esc(tx.lvl(n))}</td><td class="r">${money(f)} <small class="mute">+${BON[n][0]}%</small></td><td class="r">${money(s)} <small class="mute">+${BON[n][1]}%</small></td><td class="r">${money(f+s)}</td></tr>`}).join('');
+}
+function all(){drawCtl();drawLadder();drawRes();drawPlan();drawMoney()}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('notes').innerHTML=tx.notes.map(x=>`<li>${esc(x)}</li>`).join('');
+  all();
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;S.cur=mode()[1];if(S.tgt<=S.cur)S.tgt=Math.min(5,S.cur+1);if(S.cur<5&&S.tgt<=S.cur)S.tgt=5;save();all()});
+$('cur').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cur=+b.dataset.c;if(S.tgt<=S.cur)S.tgt=Math.min(5,S.cur+1);save();all()});
+$('tgt').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;S.tgt=+b.dataset.t;save();drawCtl();drawLadder();drawRes();drawMoney()});
+$('acts').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.k;S.plan[k]=Math.max(0,Math.min(999,(S.plan[k]||0)+ +b.dataset.d));const inp=$('acts').querySelector(`input[data-k="${k}"]`);if(inp)inp.value=S.plan[k];save();drawSum()});
+$('acts').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i)return;S.plan[i.dataset.k]=Math.max(0,Math.min(999,parseInt(i.value,10)||0));save();drawSum()});
+$('clear').addEventListener('click',()=>{S.plan={};save();drawPlan()});
+['loot','cargo'].forEach(id=>$(id).addEventListener('input',e=>{S[id]=Math.max(0,parseFloat(e.target.value)||0);save();drawMoney()}));
+CM.on('lang',apply);
+apply();
+}
+</script>
+</body>
+</html>

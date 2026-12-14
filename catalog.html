@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог — Aventus</title>
+<meta name="claude:search" content="Каталог усіх 545 предметів гри ROB RUN з картинками, рідкістю та категоріями для команди Aventus.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<script src="catalog.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Каталог усіх предметів — та сама вітрина, що й «Ключі та інструменти»
+   VOICE: каталог скупника — коротко, речі крупно
+   IDEA: вітрина ломбарду: кожен предмет на темній полиці з кольоровою биркою рідкості
+   PICTURE: сітка карток із зображеннями предметів
+   COLOUR and TYPE: темна сторінка, кольори рідкості гри; Russo One + Rubik
+   LAYOUT: шапка, фільтри (категорія, рідкість, пошук), сітка, картка предмета знизу/по центру */
+:root{color-scheme:dark;--bg:#101215;--card:#181b20;--ink:#eef0f3;--mute:#9aa1ac;--line:#262b33;--red:#e0242f;--u:#5fd93a;--e:#d44fe8;--l:#f2c200;--x:#e23b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="all">
+
+<style>
+.top{background:#14161a;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.flt{display:grid;gap:10px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.tg{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:15px "Russo One",Rubik,sans-serif;text-transform:uppercase;letter-spacing:.02em;transform:skewX(-8deg)}
+.tg span{display:inline-block;transform:skewX(8deg)}
+.tg small{font:12px Rubik,sans-serif;color:var(--mute);margin-left:4px}
+.tg[aria-pressed=true]{background:#5fe3d6;color:#0d1012;border-color:#5fe3d6}
+.tg[aria-pressed=true] small{color:#0d1012}
+.rr{border-bottom:3px solid}
+@media(max-width:699px){.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.row::-webkit-scrollbar{display:none}.tg{flex:none}}
+.tools2{display:flex;flex-wrap:wrap;gap:8px}
+#q{flex:1 1 240px;min-height:48px;padding:0 16px;font-size:16px;border:1px solid var(--line);background:#0c0e11;border-radius:2px}
+#sort{min-height:48px;padding:0 12px;font:inherit;color:inherit;border:1px solid var(--line);background:#0c0e11}
+.cnt{font:22px "Russo One",sans-serif;color:#5fe3d6}.cnt small{font:15px Rubik,sans-serif;color:var(--mute);margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;transition:transform .15s,border-color .15s;position:relative;content-visibility:auto;contain-intrinsic-size:auto 210px}
+.card:hover{transform:translateY(-3px);border-color:#3a414c}
+.pic{aspect-ratio:1;background-color:#121417;background-image:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%)}
+.pic{display:grid;place-items:center}
+.pic i{display:block;width:min(100%,192px);aspect-ratio:1;background-repeat:no-repeat}
+.card .nm{padding:8px 10px 2px;font:clamp(12px,1.4vw,15px)/1.15 "Russo One",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.card .ty{padding:0 10px 10px;font-size:12px;color:var(--mute)}
+.card .bar{height:4px;margin-top:auto;background:var(--c)}
+.card .cl{position:absolute;top:6px;right:6px;font-size:11px;padding:2px 7px;border-radius:10px;background:#5fe3d6;color:#0d1012;font-weight:700}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mute)}
+.more{display:block;margin:18px auto 0;min-height:48px;padding:0 24px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:16px "Russo One",sans-serif;text-transform:uppercase}
+</style>
+<main class="band"><div class="wrap">
+  <div class="flt">
+    <div class="row" id="cats"></div>
+    <div class="row" id="rars"></div>
+    <div class="tools2"><input id="q" type="search"><select id="sort"></select></div>
+  </div>
+  <p style="margin:0 0 12px"><span class="cnt" id="cnt">0</span></p>
+  <div class="grid" id="grid"></div>
+  <button class="more hide" id="more"></button>
+</div></main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:end center;padding:0}
+@media(min-width:700px){.dlg{place-items:center;padding:24px}}
+.box{width:min(520px,100%);max-height:92vh;overflow:auto;background:#14161a;border:1px solid #2f343d;border-top:4px solid var(--c,#5fe3d6);border-radius:16px 16px 0 0}
+@media(min-width:700px){.box{border-radius:16px}}
+.box .pic{aspect-ratio:16/10;border-bottom:1px solid #23272e;display:grid;place-items:center}
+.box .pic i{width:min(62%,220px);height:auto;aspect-ratio:1}
+.bh{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 2px}
+.bh h2{font-size:clamp(22px,4vw,28px);text-transform:uppercase;flex:1}
+.alt{padding:0 18px 10px;color:var(--mute)}
+.x{flex:none;width:44px;height:44px;border:0;background:#1e2127;border-radius:22px;font-size:24px;cursor:pointer;color:#cfd4dc}
+.meta{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px}
+.meta span{font-size:14px;padding:4px 10px;border-radius:6px;background:#1e2127}
+.meta .rv{color:var(--c)}
+.desc{padding:12px 18px 0;color:#d4d8df;font-size:16px}.desc p{margin:0 0 8px}
+.locs{padding:10px 18px 18px;display:flex;flex-wrap:wrap;gap:8px}
+.locs a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:#5fe3d6;color:#0d1012;font-weight:700;text-decoration:none}
+.src{padding:0 18px 18px;font-size:12px;color:#7d8590;margin:0}
+footer{color:var(--mute)}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<footer class="band"><div class="wrap" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const D=window.AV_CAT,ALL=D.list.map(a=>({id:a[0],g:a[1],r:a[2],ru:a[3],en:a[4],t:a[5],col:a[6]}));
+const RC={1:'#9a9894',2:'#5fd93a',4:'#d44fe8',5:'#f2c200',6:'#e23b3b'};
+const GR=['valuables','contraband','tools','weapons','gear','ammo','vehicles','base'];
+const TY={
+uk:['Ключ від авто','Набої','Болторіз','Броня','Відеокарта','Відновлення броні','Граната','Вантаж','Документ на ділянку','Дробовик','Інструмент','Ключ','Ключ від гелікоптера','Накопичувальний предмет','Меблі','Медицина','Готівка','Пістолет','Пістолет-кулемет','Споруда','Пояс','Витратний матеріал','Рейд','Спецмодуль ділянки','Сумка','Товар на продаж','Покращення верстака для вантажів','Покращення авто','Покращення колекцій','Покращення криптоферми','Покращення морозильної камери','Покращення відмивання','Покращення виробництва','Фішка рулетки','Штурмова гвинтівка'],
+ru:D.types,
+be:['Ключ ад аўта','Патроны','Болтарэз','Браня','Відэакарта','Аднаўленне брані','Граната','Груз','Дакумент на ўчастак','Драбавік','Інструмент','Ключ','Ключ ад верталёта','Назапашвальны прадмет','Мэбля','Медыцына','Наяўныя','Пісталет','Пісталет-кулямёт','Пабудова','Пояс','Расходнік','Рэйд','Спецмодуль участка','Сумка','Тавар на продаж','Паляпшэнне варштата для грузаў','Паляпшэнне аўта','Паляпшэнне калекцый','Паляпшэнне крыптафермы','Паляпшэнне маразільнай камеры','Паляпшэнне адмывання','Паляпшэнне вытворчасці','Фішка рулеткі','Штурмавая вінтоўка'],
+it:['Chiave auto','Munizioni','Tronchese','Armatura','Scheda video','Riparazione armatura','Granata','Carico','Atto del terreno','Fucile a pompa','Strumento','Chiave','Chiave elicottero','Oggetto ricaricabile','Arredo','Medicina','Contanti','Pistola','Mitraglietta','Costruzione','Cintura','Consumabile','Raid','Modulo speciale del terreno','Borsa','Merce da vendere','Potenziamento banco carichi','Potenziamento auto','Potenziamento collezioni','Potenziamento cryptofarm','Potenziamento cella frigo','Potenziamento riciclaggio','Potenziamento produzione','Fiche della roulette','Fucile d’assalto'],
+en:['Car key','Ammo','Bolt cutter','Armor','Video card','Armor repair','Grenade','Cargo','Plot deed','Shotgun','Tool','Key','Helicopter key','Chargeable item','Furniture','Medical','Cash','Pistol','SMG','Building','Belt','Consumable','Raid','Special plot module','Bag','Item for sale','Cargo workbench upgrade','Vehicle upgrade','Collection upgrade','Crypto farm upgrade','Freezer upgrade','Laundering upgrade','Production upgrade','Roulette chip','Assault rifle']};
+const L={
+uk:{title:'Каталог предметів',sub:'Усі 545 предметів гри: цінності, контрабанда, ключі, зброя, спорядження, транспорт і база. Фільтруйте за категорією та рідкістю, шукайте українською, російською чи англійською.',all:'Усі',g:{valuables:'Цінності',contraband:'Контрабанда',tools:'Ключі та інструменти',weapons:'Зброя',gear:'Спорядження',ammo:'Набої',vehicles:'Транспорт',base:'База'},r:{1:'Звичайний',2:'Незвичайний',4:'Епічний',5:'Легендарний',6:'Екзотичний'},q:'Пошук: назва англійською чи російською',n:'предметів',close:'Закрити',more:'Показати ще',empty:'Нічого не знайдено',sort:{r:'Спершу рідкісні',a:'За назвою',g:'За категорією'},inCol:'Є в колекціях',col:'Колекція',toCol:'До колекцій',toKeys:'Ключі з описами й мапою',toFarm:'Калькулятор ферми',src:'Назви, рідкість і категорії — з ігрового каталогу. Зображення — ROB RUN © Kefir.',foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir. Зображення предметів — ROB RUN © Kefir.'},
+be:{title:'Каталог прадметаў',sub:'Усе 545 прадметаў гульні: каштоўнасці, кантрабанда, ключы, зброя, рыштунак, транспарт і база. Фільтруйце па катэгорыі і рэдкасці, шукайце па-руску або па-англійску.',all:'Усе',g:{valuables:'Каштоўнасці',contraband:'Кантрабанда',tools:'Ключы і інструменты',weapons:'Зброя',gear:'Рыштунак',ammo:'Патроны',vehicles:'Транспарт',base:'База'},r:{1:'Звычайны',2:'Незвычайны',4:'Эпічны',5:'Легендарны',6:'Экзатычны'},q:'Пошук: назва па-руску або па-англійску',n:'прадметаў',close:'Закрыць',more:'Паказаць яшчэ',empty:'Нічога не знойдзена',sort:{r:'Спачатку рэдкія',a:'Па назве',g:'Па катэгорыі'},inCol:'Ёсць у калекцыях',col:'Калекцыя',toCol:'Да калекцый',toKeys:'Ключы з апісаннямі і мапай',toFarm:'Калькулятар фермы',src:'Назвы, рэдкасць і катэгорыі — з гульнявога каталога. Выявы — ROB RUN © Kefir.',foot:'Фанацкі сайт каманды Aventus, не звязаны з Kefir. Выявы прадметаў — ROB RUN © Kefir.'},
+ru:{title:'Каталог предметов',sub:'Все 545 предметов игры: ценности, контрабанда, ключи, оружие, снаряжение, транспорт и база. Фильтруйте по категории и редкости, ищите на русском или английском.',all:'Все',g:{valuables:'Ценности',contraband:'Контрабанда',tools:'Ключи и инструменты',weapons:'Оружие',gear:'Снаряжение',ammo:'Патроны',vehicles:'Транспорт',base:'База'},r:{1:'Обычный',2:'Необычный',4:'Эпический',5:'Легендарный',6:'Экзотический'},q:'Поиск: название на русском или английском',n:'предметов',close:'Закрыть',more:'Показать ещё',empty:'Ничего не найдено',sort:{r:'Сначала редкие',a:'По названию',g:'По категории'},inCol:'Есть в коллекциях',col:'Коллекция',toCol:'К коллекциям',toKeys:'Ключи с описаниями и картой',toFarm:'Калькулятор фермы',src:'Названия, редкость и категории — из игрового каталога. Изображения — ROB RUN © Kefir.',foot:'Фанатский сайт команды Aventus, не связан с Kefir. Изображения предметов — ROB RUN © Kefir.'},
+it:{title:'Catalogo oggetti',sub:'Tutti i 545 oggetti del gioco: valori, contrabbando, chiavi, armi, equipaggiamento, veicoli e base. Filtra per categoria e rarità, cerca in inglese o russo.',all:'Tutti',g:{valuables:'Valori',contraband:'Contrabbando',tools:'Chiavi e strumenti',weapons:'Armi',gear:'Equipaggiamento',ammo:'Munizioni',vehicles:'Veicoli',base:'Base'},r:{1:'Comune',2:'Non comune',4:'Epico',5:'Leggendario',6:'Esotico'},q:'Cerca: nome in inglese o russo',n:'oggetti',close:'Chiudi',more:'Mostra altri',empty:'Nessun risultato',sort:{r:'Prima i rari',a:'Per nome',g:'Per categoria'},inCol:'Nelle collezioni',col:'Collezione',toCol:'Alle collezioni',toKeys:'Chiavi con descrizioni e mappa',toFarm:'Calcolatore fattoria',src:'Nomi, rarità e categorie dal catalogo del gioco. Immagini — ROB RUN © Kefir.',foot:'Sito fan del team Aventus, non affiliato a Kefir. Immagini degli oggetti — ROB RUN © Kefir.'},
+en:{title:'Item catalog',sub:'All 545 items in the game: valuables, contraband, keys, weapons, gear, vehicles and base. Filter by category and rarity, search in English or Russian.',all:'All',g:{valuables:'Valuables',contraband:'Contraband',tools:'Keys & tools',weapons:'Weapons',gear:'Gear',ammo:'Ammo',vehicles:'Vehicles',base:'Base'},r:{1:'Common',2:'Uncommon',4:'Epic',5:'Legendary',6:'Exotic'},q:'Search: name in English or Russian',n:'items',close:'Close',more:'Show more',empty:'Nothing found',sort:{r:'Rarest first',a:'By name',g:'By category'},inCol:'In collections',col:'Collection',toCol:'To collections',toKeys:'Keys with descriptions and map',toFarm:'Farm calculator',src:'Names, rarity and categories from the in-game catalog. Images — ROB RUN © Kefir.',foot:'Fan site for team Aventus, not affiliated with Kefir. Item images — ROB RUN © Kefir.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc;
+const PAGE=120;
+let tx=L[CM.lang],cat='all',rar=null,shown=PAGE,sortBy='r';
+const nameOf=t=>(CM.lang==='ru'||CM.lang==='uk'||CM.lang==='be')?t.ru:t.en;
+const altOf=t=>(CM.lang==='ru'||CM.lang==='uk'||CM.lang==='be')?t.en:t.ru;
+const idx=new Map(ALL.map((t,i)=>[t.id,i]));
+const sprite=id=>{const a=D.list[idx.get(id)],[C,R]=D.sp[a[1]],x=a[7],y=a[8];return `background-image:url(img/cat/${a[1]}.webp);background-size:${C*100}% ${R*100}%;background-position:${C>1?x/(C-1)*100:0}% ${R>1?y/(R-1)*100:0}%`};
+function drawFilters(){
+  const cnt=g=>ALL.filter(t=>g==='all'||t.g===g).length;
+  $('cats').innerHTML=['all',...GR].map(g=>`<button class="tg" data-c="${g}" aria-pressed="${cat===g}"><span>${esc(g==='all'?tx.all:tx.g[g])}<small>${cnt(g)}</small></span></button>`).join('');
+  $('rars').innerHTML=[1,2,4,5,6].map(r=>`<button class="tg rr" data-r="${r}" aria-pressed="${rar===r}" style="border-bottom-color:${RC[r]}"><span>${esc(tx.r[r])}</span></button>`).join('');
+  $('sort').innerHTML=['r','a','g'].map(k=>`<option value="${k}"${sortBy===k?' selected':''}>${esc(tx.sort[k])}</option>`).join('');
+}
+function list(){
+  const q=$('q').value.trim().toLowerCase();
+  const v=ALL.filter(t=>(cat==='all'||t.g===cat)&&(!rar||t.r===rar)&&(!q||t.ru.toLowerCase().includes(q)||t.en.toLowerCase().includes(q)||TY[CM.lang][t.t].toLowerCase().includes(q)));
+  const loc=({ru:'ru',uk:'uk',be:'be',it:'it',en:'en'})[CM.lang];
+  if(sortBy==='r')v.sort((a,b)=>b.r-a.r||nameOf(a).localeCompare(nameOf(b),loc));
+  else if(sortBy==='a')v.sort((a,b)=>nameOf(a).localeCompare(nameOf(b),loc));
+  else v.sort((a,b)=>GR.indexOf(a.g)-GR.indexOf(b.g)||a.t-b.t||b.r-a.r);
+  return v;
+}
+function drawGrid(){
+  const v=list();
+  $('cnt').innerHTML=`${v.length}<small>${esc(tx.n)}</small>`;
+  $('grid').innerHTML=v.length?v.slice(0,shown).map(t=>`<button class="card" data-id="${t.id}" style="--c:${RC[t.r]}">${t.col?`<span class="cl" title="${esc(tx.inCol)}">${esc(tx.col)}</span>`:''}<div class="pic"><i style="${sprite(t.id)}"></i></div><div class="nm">${esc(nameOf(t))}</div><div class="ty">${esc(TY[CM.lang][t.t])}</div><div class="bar"></div></button>`).join(''):`<p class="empty">${esc(tx.empty)}</p>`;
+  $('more').classList.toggle('hide',v.length<=shown);
+  $('more').textContent=`${tx.more} (${v.length-shown})`;
+}
+
+const DS={
+be:{t:['Ключ ад гэтага аўтамабіля.','Патроны для зброі гэтага тыпу.','Інструмент, каб перакусваць замкі і ланцугі.','Бронекамізэлька: бярэ на сябе частку шкоды. Звычайна чым вышэйшая рэдкасць, тым мацнейшая.','Відэакарта для крыптафермы на базе.','Аднаўляе трываласць бронекамізэлькі.','Граната для бою: кідаецца ў ворагаў або каб прыкрыць адыход.','Груз: здаецца Кантрабандысту. Частку грузаў можна ўскрыць на варштаце для грузаў на базе.','Дакумент на зямлю: дае ўчастак пад базу.','Драбавік: вельмі моцны зблізку, слабы на адлегласці.','Паліцэйскі прадмет. Падрабязнасці — на старонцы «Ключы».','Ключ. Што менавіта ён адчыняе — на старонцы «Ключы».','Ключ ад верталёта.','Назапашвальны прадмет: яго зараджаюць у будынках, а зараджаны можна прадаць.','Мэбля для базы: ставіцца на вашым участку.','Лечыць персанажа.','Наяўныя грошы.','Пісталет: лёгкая запасная зброя.','Пісталет-кулямёт: хуткая страляніна на блізкай і сярэдняй адлегласці.','Пабудова для вашага ўчастка.','Пояс: дадатковыя месцы для прадметаў.','Расходнік: выкарыстоўваецца адзін раз.','Прадмет для рэйдаў на чужыя базы.','Модуль для абароны вашага ўчастка.','Сумка: больш месца для здабычы.','Каштоўнасць: прадаецца Скупшчыку.','Паляпшэнне варштата для ўскрыцця грузаў на базе.','Паляпшэнне для аўтамабіля.','Адкрывае новы ўзровень набораў на стале калекцый.','Паляпшэнне крыптаварштата на базе.','Паляпшэнне для фермы і маразільнай камеры на базе.','Паскарае адмыванне грошай на базе.','Паляпшае вытворчасць у лабараторыі на базе.','Фішкі для рулеткі ў казіно.','Штурмавая вінтоўка: дакладная страляніна на сярэдняй і далёкай адлегласці.'],
+mk:'Mk1, Mk2 і Mk3 — узроўні адной і той жа мадэлі.',col:'Патрэбны для калекцый: перш чым прадаваць, праверце старонку «Калекцыі».',
+x:{drill_1:'Патрэбны толькі для сховішча банка.',mini_drill_1:'Патрэбны, каб ускрыць фіялетавыя і залатыя пакоі.',glass_cutter_1:'Рэжа вітрыны — напрыклад, у галерэі.',fan_1:'Паляпшэнне фермы I узроўню: кусты растуць на 12% хутчэй. Даследаванне $100 000, купля $25 000.',water_pump_2:'Паляпшэнне фермы II узроўню: кусты растуць на 14% хутчэй. Даследаванне $200 000, купля $70 000.',uv_lamp_3:'Паляпшэнне фермы III узроўню: кусты растуць на 24% хутчэй. Даследаванне $500 000, купля $250 000.',cargo_charge_workbench_garden_bed:'Стол, на якім растуць кусты. Без паляпшэнняў куст расце 60 хвілін.',bush_growing_1:'Кантрабандыст плаціць за яго $20 000.',bush_growing_2:'Кантрабандыст плаціць за яго $30 000.',bush_growing_3:'Кантрабандыст плаціць за яго $40 000.',bush_mature_1:'Кантрабандыст плаціць за яго $30 000.',bush_mature_2:'Кантрабандыст плаціць за яго $45 000.',bush_mature_3:'Кантрабандыст плаціць за яго $60 000.'}},
+ru:{t:['Ключ от этого автомобиля.','Патроны для оружия этого типа.','Инструмент, чтобы перекусывать замки и цепи.','Бронежилет: принимает на себя часть урона. Обычно чем выше редкость, тем крепче.','Видеокарта для криптофермы на базе.','Восстанавливает прочность бронежилета.','Граната для боя: бросается во врагов или чтобы прикрыть отход.','Груз: сдаётся Контрабандисту. Часть грузов можно вскрыть на верстаке для грузов на базе.','Документ на землю: даёт участок под базу.','Дробовик: очень сильный вблизи, слабый на дистанции.','Полицейский предмет. Подробности — на странице «Ключи».','Ключ. Что именно он открывает — на странице «Ключи».','Ключ от вертолёта.','Накопительный предмет: его заряжают в зданиях, а заряженный можно продать.','Мебель для базы: ставится на вашем участке.','Лечит персонажа.','Наличные деньги.','Пистолет: лёгкое запасное оружие.','Пистолет-пулемёт: быстрая стрельба на ближней и средней дистанции.','Постройка для вашего участка.','Пояс: дополнительные места для предметов.','Расходник: используется один раз.','Предмет для рейдов на чужие базы.','Модуль для защиты вашего участка.','Сумка: больше места для добычи.','Ценность: продаётся Скупщику.','Улучшение верстака для вскрытия грузов на базе.','Улучшение для автомобиля.','Открывает новый уровень наборов на столе коллекций.','Улучшение криптоверстака на базе.','Улучшение для фермы и морозильной камеры на базе.','Ускоряет отмывку денег на базе.','Улучшает производство в лаборатории на базе.','Фишки для рулетки в казино.','Штурмовая винтовка: точная стрельба на средней и дальней дистанции.'],
+mk:'Mk1, Mk2 и Mk3 — уровни одной и той же модели.',col:'Нужен для коллекций: прежде чем продавать, проверьте страницу «Коллекции».',
+x:{drill_1:'Нужен только для хранилища банка.',mini_drill_1:'Нужен, чтобы вскрыть фиолетовые и золотые комнаты.',glass_cutter_1:'Режет витрины — например, в галерее.',fan_1:'Улучшение фермы I уровня: кусты растут на 12% быстрее. Исследование $100 000, покупка $25 000.',water_pump_2:'Улучшение фермы II уровня: кусты растут на 14% быстрее. Исследование $200 000, покупка $70 000.',uv_lamp_3:'Улучшение фермы III уровня: кусты растут на 24% быстрее. Исследование $500 000, покупка $250 000.',cargo_charge_workbench_garden_bed:'Стол, на котором растут кусты. Без улучшений куст растёт 60 минут.',bush_growing_1:'Контрабандист платит за него $20 000.',bush_growing_2:'Контрабандист платит за него $30 000.',bush_growing_3:'Контрабандист платит за него $40 000.',bush_mature_1:'Контрабандист платит за него $30 000.',bush_mature_2:'Контрабандист платит за него $45 000.',bush_mature_3:'Контрабандист платит за него $60 000.'}},
+uk:{t:['Ключ від цього автомобіля.','Набої для зброї цього типу.','Інструмент, щоб перекушувати замки й ланцюги.','Бронежилет: бере на себе частину шкоди. Зазвичай що вища рідкість, то міцніший.','Відеокарта для криптоферми на базі.','Відновлює міцність бронежилета.','Граната для бою: кидається у ворогів або щоб прикрити відхід.','Вантаж: здається Контрабандисту. Частину вантажів можна розкрити на верстаку для вантажів на базі.','Документ на землю: дає ділянку під базу.','Дробовик: дуже сильний зблизька, слабкий на відстані.','Поліцейський предмет. Подробиці — на сторінці «Ключі».','Ключ. Що саме він відкриває — на сторінці «Ключі».','Ключ від гелікоптера.','Накопичувальний предмет: його заряджають у будівлях, а заряджений можна продати.','Меблі для бази: ставляться на вашій ділянці.','Лікує персонажа.','Готівка.','Пістолет: легка запасна зброя.','Пістолет-кулемет: швидка стрільба на близькій і середній відстані.','Споруда для вашої ділянки.','Пояс: додаткові місця для предметів.','Витратний матеріал: використовується один раз.','Предмет для рейдів на чужі бази.','Модуль для захисту вашої ділянки.','Сумка: більше місця для здобичі.','Цінність: продається Скупнику.','Покращення верстака для розкриття вантажів на базі.','Покращення для автомобіля.','Відкриває новий рівень наборів на столі колекцій.','Покращення криптоверстака на базі.','Покращення для ферми й морозильної камери на базі.','Пришвидшує відмивання грошей на базі.','Покращує виробництво в лабораторії на базі.','Фішки для рулетки в казино.','Штурмова гвинтівка: точна стрільба на середній і далекій відстані.'],
+mk:'Mk1, Mk2 і Mk3 — рівні однієї й тієї самої моделі.',col:'Потрібен для колекцій: перш ніж продавати, перевірте сторінку «Колекції».',
+x:{drill_1:'Потрібен лише для сховища банку.',mini_drill_1:'Потрібен, щоб розкрити фіолетові й золоті кімнати.',glass_cutter_1:'Ріже вітрини — наприклад, у галереї.',fan_1:'Покращення ферми I рівня: кущі ростуть на 12% швидше. Дослідження $100 000, купівля $25 000.',water_pump_2:'Покращення ферми II рівня: кущі ростуть на 14% швидше. Дослідження $200 000, купівля $70 000.',uv_lamp_3:'Покращення ферми III рівня: кущі ростуть на 24% швидше. Дослідження $500 000, купівля $250 000.',cargo_charge_workbench_garden_bed:'Стіл, на якому ростуть кущі. Без покращень кущ росте 60 хвилин.',bush_growing_1:'Контрабандист платить за нього $20 000.',bush_growing_2:'Контрабандист платить за нього $30 000.',bush_growing_3:'Контрабандист платить за нього $40 000.',bush_mature_1:'Контрабандист платить за нього $30 000.',bush_mature_2:'Контрабандист платить за нього $45 000.',bush_mature_3:'Контрабандист платить за нього $60 000.'}},
+it:{t:['Chiave di questa auto.','Munizioni per armi di questo tipo.','Strumento per tagliare lucchetti e catene.','Giubbotto antiproiettile: assorbe parte del danno. Di solito più è raro, più è resistente.','Scheda video per la cryptofarm della base.','Ripristina la resistenza del giubbotto.','Granata da combattimento: da lanciare sui nemici o per coprire la fuga.','Carico: si consegna al Contrabbandiere. Alcuni carichi si aprono al banco carichi della base.','Atto di proprietà: dà un terreno per la base.','Fucile a pompa: fortissimo da vicino, debole a distanza.','Oggetto della polizia. Dettagli nella pagina «Chiavi».','Chiave. Cosa apre esattamente lo trovi nella pagina «Chiavi».','Chiave dell’elicottero.','Oggetto ricaricabile: si carica negli edifici e, carico, si può vendere.','Arredo per la base: si piazza sul tuo terreno.','Cura il personaggio.','Contanti.','Pistola: arma secondaria leggera.','Mitraglietta: fuoco rapido a distanza corta e media.','Costruzione per il tuo terreno.','Cintura: posti in più per gli oggetti.','Consumabile: si usa una volta.','Oggetto per i raid alle basi altrui.','Modulo che protegge il tuo terreno.','Borsa: più spazio per il bottino.','Oggetto di valore: si vende al Ricettatore.','Potenziamento del banco per aprire i carichi.','Potenziamento per l’auto.','Sblocca un nuovo livello di set sul tavolo delle collezioni.','Potenziamento del banco crypto della base.','Potenziamento per la fattoria e la cella frigo della base.','Velocizza il riciclaggio di denaro nella base.','Migliora la produzione nel laboratorio della base.','Fiche per la roulette del casinò.','Fucile d’assalto: tiro preciso a media e lunga distanza.'],
+mk:'Mk1, Mk2 e Mk3 sono livelli dello stesso modello.',col:'Serve per le collezioni: prima di venderlo controlla la pagina «Collezioni».',
+x:{drill_1:'Serve solo per il caveau della banca.',mini_drill_1:'Serve per aprire le stanze viola e oro.',glass_cutter_1:'Taglia le vetrine, per esempio nella galleria.',fan_1:'Potenziamento fattoria di livello I: le piante crescono il 12% più in fretta. Ricerca $100.000, acquisto $25.000.',water_pump_2:'Potenziamento fattoria di livello II: le piante crescono il 14% più in fretta. Ricerca $200.000, acquisto $70.000.',uv_lamp_3:'Potenziamento fattoria di livello III: le piante crescono il 24% più in fretta. Ricerca $500.000, acquisto $250.000.',cargo_charge_workbench_garden_bed:'Il tavolo dove crescono le piante. Senza potenziamenti una pianta cresce in 60 minuti.',bush_growing_1:'Il Contrabbandiere la paga $20.000.',bush_growing_2:'Il Contrabbandiere la paga $30.000.',bush_growing_3:'Il Contrabbandiere la paga $40.000.',bush_mature_1:'Il Contrabbandiere la paga $30.000.',bush_mature_2:'Il Contrabbandiere la paga $45.000.',bush_mature_3:'Il Contrabbandiere la paga $60.000.'}},
+en:{t:['The key to this car.','Ammo for weapons of this type.','A tool for cutting locks and chains.','Body armor: soaks up part of the damage. Usually the rarer, the tougher.','A video card for the crypto farm at your base.','Restores your body armor.','A combat grenade: throw it at enemies or to cover your escape.','Cargo: hand it in to the Smuggler. Some cargo can be opened on the cargo workbench at your base.','A land title: gives you a plot for your base.','Shotgun: devastating up close, weak at range.','A police item. Details on the Keys page.','A key. What exactly it opens is on the Keys page.','The key to the helicopter.','Chargeable item: charge it in buildings, then sell it charged.','Furniture for your base: place it on your plot.','Heals your character.','Cash.','Pistol: a light sidearm.','SMG: fast fire at short and medium range.','A building for your plot.','Belt: extra slots for items.','Consumable: used once.','An item for raiding other players’ bases.','A module that protects your plot.','Bag: more room for loot.','Valuable: sell it to the Fence.','An upgrade for the cargo workbench at your base.','A vehicle upgrade.','Unlocks a new tier of sets on the collection table.','An upgrade for the crypto workbench at your base.','An upgrade for the farm and freezer at your base.','Speeds up money laundering at your base.','Improves production in your base’s lab.','Casino roulette chips.','Assault rifle: accurate fire at medium and long range.'],
+mk:'Mk1, Mk2 and Mk3 are levels of the same model.',col:'Needed for collections: check the Collections page before you sell it.',
+x:{drill_1:'Only needed for the bank vault.',mini_drill_1:'Needed to break into purple and gold rooms.',glass_cutter_1:'Cuts display cases, for example in the gallery.',fan_1:'Tier I farm upgrade: bushes grow 12% faster. Research $100,000, purchase $25,000.',water_pump_2:'Tier II farm upgrade: bushes grow 14% faster. Research $200,000, purchase $70,000.',uv_lamp_3:'Tier III farm upgrade: bushes grow 24% faster. Research $500,000, purchase $250,000.',cargo_charge_workbench_garden_bed:'The table bushes grow on. Without upgrades a bush takes 60 minutes.',bush_growing_1:'The Smuggler pays $20,000 for it.',bush_growing_2:'The Smuggler pays $30,000 for it.',bush_growing_3:'The Smuggler pays $40,000 for it.',bush_mature_1:'The Smuggler pays $30,000 for it.',bush_mature_2:'The Smuggler pays $45,000 for it.',bush_mature_3:'The Smuggler pays $60,000 for it.'}}};
+function descOf(t){const d=DS[CM.lang],o=[];
+  if(t.id!=='mini_drill_1')o.push(d.t[t.t]);
+  if(d.x[t.id])o.push(d.x[t.id]);
+  if(/ Mk\d$/.test(t.en))o.push(d.mk);
+  if(t.col)o.push(d.col);
+  return o.filter(Boolean);
+}
+function open(id){
+  const t=ALL[idx.get(id)];if(!t)return;
+  const box=$('box');box.style.setProperty('--c',RC[t.r]);
+  const links=[];
+  if(t.col)links.push(`<a href="collections.html#q=${encodeURIComponent(t.en)}">${esc(tx.toCol)} →</a>`);
+  if(t.g==='tools'&&t.id!=='drill_1')links.push(`<a href="items.html">${esc(tx.toKeys)} →</a>`);
+  if(t.t===30||/grow|bush|seed|^fan$|water pump|uv lamp/i.test(t.en))links.push(`<a href="farm.html">${esc(tx.toFarm)} →</a>`);
+  box.innerHTML=`<div class="pic" style="--c:${RC[t.r]}"><i style="${sprite(t.id)}"></i></div><div class="bh"><h2>${esc(nameOf(t))}</h2><button class="x" id="cls" aria-label="${esc(tx.close)}">×</button></div>
+  <div class="alt">${esc(altOf(t))}</div>
+  <div class="meta"><span class="rv">● ${esc(tx.r[t.r])}</span><span>${esc(tx.g[t.g])}</span><span>${esc(TY[CM.lang][t.t])}</span>${t.col?`<span>${esc(tx.inCol)}</span>`:''}</div>
+  <div class="desc">${descOf(t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  ${links.length?`<div class="locs">${links.join('')}</div>`:'<div style="height:16px"></div>'}
+  <p class="src">${esc(tx.src)}</p>`;
+  $('dlg').classList.remove('hide');document.body.style.overflow='hidden';
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  $('cls').focus();
+}
+function close(){$('dlg').classList.add('hide');document.body.style.overflow='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('q').placeholder=tx.q;$('q').setAttribute('aria-label',tx.q);$('sort').setAttribute('aria-label',tx.sort.r);
+  drawFilters();drawGrid();
+  const h=(location.hash||'').slice(1);if(h&&!$('dlg').classList.contains('hide'))open(h);
+}
+const reset=()=>{shown=PAGE;drawFilters();drawGrid()};
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;reset()});
+$('rars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=+b.dataset.r;rar=rar===r?null:r;reset()});
+$('sort').addEventListener('change',e=>{sortBy=e.target.value;shown=PAGE;drawGrid()});
+$('q').addEventListener('input',()=>{shown=PAGE;drawGrid()});
+$('more').addEventListener('click',()=>{shown+=PAGE*2;drawGrid()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.id==='cls')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').classList.contains('hide'))close()});
+CM.on('lang',apply);
+apply();
+const h0=decodeURIComponent((location.hash||'').slice(1));
+if(h0.startsWith('g=')&&GR.includes(h0.slice(2))){cat=h0.slice(2);reset()}
+else if(h0&&idx.has(h0))open(h0);
+}
+</script>
+</body>
+</html>

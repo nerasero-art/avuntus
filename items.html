@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Предмети — Aventus</title>
+<meta name="claude:search" content="Каталог ключів, карток та інструментів гри ROB RUN для команди Aventus: 58 предметів із зображеннями, рідкістю й описом — що відкриває кожен ключ від кімнати чи сейфа, де використати картки, бур і склоріз, як заряджати камери й планшети. Фільтри, пошук і перехід до будівлі на мапі. Телефон і ПК, чотири мови.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<script src="tools.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: каталог скупника — коротко, речі крупно
+   IDEA: вітрина ломбарду: кожен предмет на темній полиці з кольоровою биркою рідкості
+   PICTURE: сітка карток із зображеннями предметів
+   COLOUR and TYPE: темна сторінка, кольори рідкості гри; Russo One + Rubik
+   LAYOUT: шапка, фільтри (категорія, рідкість, пошук), сітка, картка предмета знизу/по центру */
+:root{color-scheme:dark;--bg:#101215;--card:#181b20;--ink:#eef0f3;--mute:#9aa1ac;--line:#262b33;--red:#e0242f;--u:#5fd93a;--e:#d44fe8;--l:#f2c200;--x:#e23b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="items">
+
+<style>
+.top{background:#14161a;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.flt{display:grid;gap:10px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.tg{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:15px "Russo One",Rubik,sans-serif;text-transform:uppercase;letter-spacing:.02em;transform:skewX(-8deg);border-radius:2px}
+.tg span{display:inline-block;transform:skewX(8deg)}
+.tg small{font:12px Rubik,sans-serif;color:var(--mute);margin-left:4px}
+.tg[aria-pressed=true]{background:#5fe3d6;color:#0d1012;border-color:#5fe3d6}
+.tg[aria-pressed=true] small{color:#0d1012}
+.rr{border-bottom:3px solid}
+#q{width:100%;min-height:48px;padding:0 16px;font-size:16px;border:1px solid var(--line);background:#0c0e11;border-radius:2px}
+.cnt{font:22px "Russo One",sans-serif;color:#5fe3d6}.cnt small{font:15px Rubik,sans-serif;color:var(--mute);margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;transition:transform .15s,border-color .15s;position:relative}
+.card:hover{transform:translateY(-3px);border-color:#3a414c}
+.pic{aspect-ratio:300/190;background-color:#121417;background-image:url(img/tools.webp);background-repeat:no-repeat;background-size:1000% 600%}
+.card .nm{padding:10px 12px 4px;font:clamp(14px,1.6vw,17px)/1.15 "Russo One",sans-serif;text-transform:uppercase}
+.card .ty{padding:0 12px 12px;font-size:13px;color:var(--mute)}
+.card .bar{height:4px;margin-top:auto}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mute)}
+</style>
+<main class="band"><div class="wrap">
+  <div class="flt">
+    <div class="row" id="cats"></div>
+    <div class="row" id="rars"></div>
+    <input id="q" type="search">
+  </div>
+  <p style="margin:0 0 12px"><span class="cnt" id="cnt">0</span></p>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:end center;padding:0}
+@media(min-width:700px){.dlg{place-items:center;padding:24px}}
+.box{width:min(560px,100%);max-height:92vh;overflow:auto;background:#14161a;border:1px solid #2f343d;border-top:4px solid var(--c,#5fe3d6);border-radius:16px 16px 0 0}
+@media(min-width:700px){.box{border-radius:16px}}
+.box .pic{border-bottom:1px solid #23272e}
+.bh{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 6px}
+.bh h2{font-size:clamp(22px,4vw,28px);text-transform:uppercase;flex:1}
+.x{flex:none;width:44px;height:44px;border:0;background:#1e2127;border-radius:22px;font-size:24px;cursor:pointer;color:#cfd4dc}
+.meta{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px}
+.meta span{font-size:14px;padding:4px 10px;border-radius:6px;background:#1e2127}
+.meta .rv{color:var(--c)}
+.desc{padding:12px 18px 4px;color:#d4d8df;font-size:16px}
+.desc p{margin:0 0 10px}
+.locs{padding:4px 18px 18px;display:flex;flex-wrap:wrap;gap:8px}
+.locs a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:#5fe3d6;color:#0d1012;font-weight:700;text-decoration:none}
+.src{padding:0 18px 18px;font-size:12px;color:#7d8590}
+footer{color:var(--mute)}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<footer class="band"><div class="wrap" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const D=window.AV_TOOLS,LIST=D.list;
+const LN={convDTN:'Convenience Store · Downtown · North',convSB:'Convenience Store · Sunny Beach',equipE:'Equipment Store: East',equipW:'Equipment Store: West',gunE:'Gun Shop: East',gunW:'Gun Shop: West',gas:'Gas Station',cot4:'Cottage No. 5',reef:'Reef Hotel',pharmDT:'Pharmacy · Downtown',pharmSB:'Pharmacy · Sunny Beach',strip:'Strip Club',ocean:'Ocean Breeze Café',rusty:'Rusty Burgers Café',convDTC:'Convenience Store · Downtown · Center',elecSB:'Electronics Store · Sunny Beach',cot1:'Noble\'s Mansion',cot5:'Cottage No. 4',seasons:'Seasons Hotel',grand:'Grand Hotel',police:'Police Station',cot2:'Cottage No. 3',gallery:'Art Gallery',bank:'Looty Bay Bank'};
+const RC={u:'var(--u)',e:'var(--e)',l:'var(--l)',x:'var(--x)'};
+const L={
+uk:{title:'Ключі та інструменти',sub:'58 ключів, карток та інструментів із гри. Натисніть на предмет — побачите, що він відкриває, і перейдете до будівлі на мапі.',all:'Усі',c:{room:'Ключі від кімнат',safe:'Ключі від сейфів',card:'Картки',tool:'Інструменти',charge:'Заряджувані',police:'Поліція'},r:{u:'Незвичайний',e:'Епічний',l:'Легендарний',x:'Екзотичний'},k:{key:'Ключ',sale:'На продаж',cum:'Накопичувальний',tool:'Інструмент',cut:'Кусачки'},q:'Пошук за назвою',n:'предметів',none:'Нічого не знайдено.',onMap:'На мапі',close:'Закрити',
+d:{room:l=>`Відкриває замкнену кімнату: ${l}. Зазвичай там великий сейф, шафи й комп'ютер.`,safe:l=>`Відкриває малий сейф: ${l}. Усередині буває ключ від кімнати в іншій будівлі.`,charge:'Заряджайте предмет у будівлях — за повний заряд дають 10 000 очок відомості (8 000 у групі). Заряджений можна продати.',cum:'Порожній, ще не заряджений.',sale:'Заряджений — готовий до продажу.',unknown:'Докладного опису ще немає. Якщо знаєте, як використовується, напишіть нам на сторінці «Про сайт».',
+'keycard-grand':'Відкриває таємний склад у Grand Hotel — там трапляються рідкісні кущі.','keycard-police':'Відкриває замкнену кімнату в поліцейській дільниці. Випадає з випадкового луту.','keycard-cottage':'Відкриває кімнату в котеджі №3 — будинку з плантацією.','keycard-gallery':'Відкриває сховище художньої галереї.','idcard-police':'Відкриває збройову в підвалі поліцейської дільниці. Отримують обміном на 20 доказів (Evidence).','idcard-bank':'Відкриває внутрішнє золоте сховище банку. Отримують обміном на повний набір ключів від депозитних скриньок.','drill':'Потрібен лише для сховища банку. Для фіолетових і золотих кімнат беріть міні-бур.','glass-cutter':'Розрізає вітрини в художній галереї. Отримують обміном.','deposit-box-keys':'Відкривають депозитні скриньки банку. Повний набір обмінюють на ID-картку золотого сховища.','usb':'Заряджається, коли зламуєте комп\'ютери.','code':'Заряджається, коли зламуєте сейфи.','cam':'Заряджається злочинними діями; потрібен рівень відомості.','evidence':'Докази з поліцейської дільниці. 20 штук обмінюють на ID-картку збройової.','badge':'Значок поліцейського.'},
+src:'Назви й рідкість — з ігрового каталогу, описи — з фанатських вікі (robrunwiki.com, robrun.fun, metaforge.app, u4gm.com). Зображення — ROB RUN © Kefir.',foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir. Зображення предметів — ROB RUN © Kefir.'},
+be:{title:'Ключы і інструменты',sub:'58 ключоў, картак і інструментаў з гульні. Націсніце на прадмет — убачыце, што ён адчыняе, і пяройдзеце да будынка на мапе.',all:'Усе',c:{room:'Ключы ад пакояў',safe:'Ключы ад сейфаў',card:'Карткі',tool:'Інструменты',charge:'Зараджальныя',police:'Паліцыя'},r:{u:'Незвычайны',e:'Эпічны',l:'Легендарны',x:'Экзатычны'},k:{key:'Ключ',sale:'На продаж',cum:'Назапашвальны',tool:'Інструмент',cut:'Кусачкі'},q:'Пошук па назве',n:'прадметаў',none:'Нічога не знойдзена.',onMap:'На мапе',close:'Закрыць',
+d:{room:l=>`Адчыняе замкнёны пакой: ${l}. Звычайна там вялікі сейф, шафы і камп’ютар.`,safe:l=>`Адчыняе малы сейф: ${l}. Унутры бывае ключ ад пакоя ў іншым будынку.`,charge:'Зараджайце прадмет у будынках — за поўны зарад даюць 10 000 ачкоў вядомасці (8 000 у групе). Зараджаны можна прадаць.',cum:'Пусты, яшчэ не зараджаны.',sale:'Зараджаны — гатовы да продажу.',unknown:'Падрабязнага апісання пакуль няма. Калі ведаеце, як ён выкарыстоўваецца, напішыце нам на старонцы «Пра сайт».',
+'keycard-grand':'Адчыняе таемны склад у Grand Hotel — там трапляюцца рэдкія кусты.','keycard-police':'Адчыняе замкнёны пакой у паліцэйскім участку. Выпадае з выпадковага луту.','keycard-cottage':'Адчыняе пакой у катэджы №3 — доме з плантацыяй.','keycard-gallery':'Адчыняе сховішча мастацкай галерэі.','idcard-police':'Адчыняе збраёўню ў падвале паліцэйскага ўчастка. Атрымліваюць абменам на 20 доказаў (Evidence).','idcard-bank':'Адчыняе ўнутранае залатое сховішча банка. Атрымліваюць абменам на поўны набор ключоў ад дэпазітных ячэек.','drill':'Патрэбны толькі для сховішча банка. Для фіялетавых і залатых пакояў бярыце міні-бур.','glass-cutter':'Рэжа вітрыны ў мастацкай галерэі. Атрымліваюць абменам.','deposit-box-keys':'Адчыняюць дэпазітныя ячэйкі банка. Поўны набор абменьваюць на ID-картку залатога сховішча.','usb':'Зараджаецца, калі ўзломваеце камп’ютары.','code':'Зараджаецца, калі ўзломваеце сейфы.','cam':'Зараджаецца злачыннымі дзеяннямі; патрэбны ўзровень вядомасці.','evidence':'Доказы з паліцэйскага ўчастка. 20 штук абменьваюць на ID-картку збраёўні.','badge':'Значок паліцэйскага.'},
+src:'Назвы і рэдкасць — з гульнявога каталога, апісанні — з фанацкіх вікі (robrunwiki.com, robrun.fun, metaforge.app, u4gm.com). Выявы — ROB RUN © Kefir.',foot:'Фанацкі сайт каманды Aventus, не звязаны з Kefir. Выявы прадметаў — ROB RUN © Kefir.'},
+ru:{title:'Ключи и инструменты',sub:'58 ключей, карт и инструментов из игры. Нажмите на предмет — увидите, что он открывает, и перейдёте к зданию на карте.',all:'Все',c:{room:'Ключи от комнат',safe:'Ключи от сейфов',card:'Карты',tool:'Инструменты',charge:'Заряжаемые',police:'Полиция'},r:{u:'Необычный',e:'Эпический',l:'Легендарный',x:'Экзотический'},k:{key:'Ключ',sale:'На продажу',cum:'Накопительный',tool:'Инструмент',cut:'Кусачки'},q:'Поиск по названию',n:'предметов',none:'Ничего не найдено.',onMap:'На карте',close:'Закрыть',
+d:{room:l=>`Открывает запертую комнату: ${l}. Обычно там большой сейф, шкафы и компьютер.`,safe:l=>`Открывает малый сейф: ${l}. Внутри бывает ключ от комнаты в другом здании.`,charge:'Заряжайте предмет в зданиях — за полный заряд дают 10 000 очков известности (8 000 в группе). Заряженный можно продать.',cum:'Пустой, ещё не заряжен.',sale:'Заряжен — готов к продаже.',unknown:'Подробного описания пока нет. Если знаете, как он используется, напишите нам на странице «О сайте».',
+'keycard-grand':'Открывает тайный склад в Grand Hotel — там попадаются редкие кусты.','keycard-police':'Открывает запертую комнату в полицейском участке. Выпадает из случайного лута.','keycard-cottage':'Открывает комнату в коттедже №3 — доме с плантацией.','keycard-gallery':'Открывает хранилище художественной галереи.','idcard-police':'Открывает оружейную в подвале полицейского участка. Получают обменом на 20 улик (Evidence).','idcard-bank':'Открывает внутреннее золотое хранилище банка. Получают обменом на полный набор ключей от депозитных ячеек.','drill':'Нужен только для хранилища банка. Для фиолетовых и золотых комнат берите мини-бур.','glass-cutter':'Режет витрины в художественной галерее. Получают обменом.','deposit-box-keys':'Открывают депозитные ячейки банка. Полный набор обменивают на ID-карту золотого хранилища.','usb':'Заряжается, когда взламываете компьютеры.','code':'Заряжается, когда взламываете сейфы.','cam':'Заряжается преступными действиями; нужен уровень известности.','evidence':'Улики из полицейского участка. 20 штук обменивают на ID-карту оружейной.','badge':'Значок полицейского.'},
+src:'Названия и редкость — из игрового каталога, описания — из фанатских вики (robrunwiki.com, robrun.fun, metaforge.app, u4gm.com). Изображения — ROB RUN © Kefir.',foot:'Фанатский сайт команды Aventus, не связан с Kefir. Изображения предметов — ROB RUN © Kefir.'},
+it:{title:'Chiavi e strumenti',sub:'58 chiavi, keycard e strumenti del gioco. Tocca un oggetto per vedere cosa apre e andare all’edificio sulla mappa.',all:'Tutti',c:{room:'Chiavi delle stanze',safe:'Chiavi delle casseforti',card:'Keycard',tool:'Strumenti',charge:'Ricaricabili',police:'Polizia'},r:{u:'Non comune',e:'Epico',l:'Leggendario',x:'Esotico'},k:{key:'Chiave',sale:'In vendita',cum:'Cumulativo',tool:'Strumento',cut:'Tronchese'},q:'Cerca per nome',n:'oggetti',none:'Nessun risultato.',onMap:'Sulla mappa',close:'Chiudi',
+d:{room:l=>`Apre la stanza chiusa: ${l}. Di solito dentro ci sono una cassaforte grande, armadi e un computer.`,safe:l=>`Apre la cassaforte piccola: ${l}. Dentro può esserci la chiave di una stanza in un altro edificio.`,charge:'Ricarica l’oggetto negli edifici: una ricarica completa dà 10 000 punti Notorietà (8 000 in gruppo). Carico, si può vendere.',cum:'Vuoto, non ancora carico.',sale:'Carico, pronto da vendere.',unknown:'Non c’è ancora una descrizione. Se sai come si usa, scrivici nella pagina «Info».',
+'keycard-grand':'Apre il magazzino segreto del Grand Hotel, dove escono piante rare.','keycard-police':'Apre la stanza chiusa del commissariato. Cade dal loot casuale.','keycard-cottage':'Apre la stanza del cottage n. 3, la casa con la coltivazione.','keycard-gallery':'Apre il caveau della galleria d’arte.','idcard-police':'Apre l’armeria nel seminterrato del commissariato. Si ottiene scambiando 20 prove (Evidence).','idcard-bank':'Apre il caveau dell’oro interno della banca. Si ottiene scambiando un set completo di chiavi delle cassette di sicurezza.','drill':'Serve solo per il caveau della banca. Per le stanze viola e oro usa il mini trapano.','glass-cutter':'Taglia le vetrine della galleria d’arte. Si ottiene con lo scambio.','deposit-box-keys':'Aprono le cassette di sicurezza della banca. Il set completo si scambia con l’ID del caveau dell’oro.','usb':'Si carica hackerando i computer.','code':'Si carica scassinando le casseforti.','cam':'Si carica con le azioni criminali; serve un livello di Notorietà.','evidence':'Prove dal commissariato. 20 si scambiano con l’ID dell’armeria.','badge':'Distintivo della polizia.'},
+src:'Nomi e rarità dal catalogo del gioco, descrizioni dalle wiki dei fan (robrunwiki.com, robrun.fun, metaforge.app, u4gm.com). Immagini — ROB RUN © Kefir.',foot:'Sito fan del team Aventus, non affiliato a Kefir. Immagini degli oggetti — ROB RUN © Kefir.'},
+en:{title:'Keys and tools',sub:'58 keys, keycards and tools from the game. Tap an item to see what it opens and jump to the building on the map.',all:'All',c:{room:'Room keys',safe:'Safe keys',card:'Keycards',tool:'Tools',charge:'Chargeable',police:'Police'},r:{u:'Uncommon',e:'Epic',l:'Legendary',x:'Exotic'},k:{key:'Key',sale:'For sale',cum:'Cumulative',tool:'Tool',cut:'Bolt cutter'},q:'Search by name',n:'items',none:'Nothing found.',onMap:'On the map',close:'Close',
+d:{room:l=>`Opens the locked room: ${l}. Usually there’s a large safe, cabinets and a computer inside.`,safe:l=>`Opens the small safe: ${l}. It may hold a key to a locked room in another building.`,charge:'Charge it in buildings — a full charge gives 10,000 Notoriety points (8,000 in a group). A charged one can be sold.',cum:'Empty, not charged yet.',sale:'Charged — ready to sell.',unknown:'No detailed description yet. If you know how it’s used, tell us on the About page.',
+'keycard-grand':'Opens the secret warehouse in the Grand Hotel, where rare bushes turn up.','keycard-police':'Opens the locked room in the Police Station. Drops from random loot.','keycard-cottage':'Opens the room in Cottage No. 3, the house with the grow op.','keycard-gallery':'Opens the Art Gallery vault.','idcard-police':'Opens the basement armory of the Police Station. Bartered for 20 Evidence.','idcard-bank':'Opens the bank’s inner gold vault. Bartered for a full set of Deposit Box Keys.','drill':'Only needed for the bank vault. For purple and gold rooms, bring a Mini Drill.','glass-cutter':'Cuts the display cases in the Art Gallery. Comes from barter.','deposit-box-keys':'Open the bank’s deposit boxes. A full set is traded for the gold vault ID card.','usb':'Charges as you hack computers.','code':'Charges as you crack safes.','cam':'Charges with criminal actions; needs a Notoriety level.','evidence':'Evidence from the Police Station. 20 are traded for the armory ID card.','badge':'A police badge.'},
+src:'Names and rarity from the in-game catalog, descriptions from fan wikis (robrunwiki.com, robrun.fun, metaforge.app, u4gm.com). Images — ROB RUN © Kefir.',foot:'Fan site for team Aventus, not affiliated with Kefir. Item images — ROB RUN © Kefir.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc;
+let tx=L[CM.lang],cat='all',rar=null;
+const pos=id=>{const i=D.idx[id];return `background-position:${(i%D.cols)/(D.cols-1)*100}% ${Math.floor(i/D.cols)/(D.rows-1)*100}%`};
+const locName=t=>t.loc.map(l=>LN[l]||l).join(', ');
+function descOf(t){
+  const d=tx.d,out=[];
+  if(t.c==='room')out.push(d.room(locName(t)));
+  else if(t.c==='safe')out.push(d.safe(locName(t)));
+  else if(d[t.id])out.push(d[t.id]);
+  else if(t.id.startsWith('deposit-box'))out.push(d['deposit-box-keys']);
+  else if(t.id.startsWith('usb'))out.push(d.usb);
+  else if(t.id.startsWith('code'))out.push(d.code);
+  else if(t.id.startsWith('action'))out.push(d.cam);
+  else if(t.id.includes('badge'))out.push(d.badge);
+  else if(t.id==='evidence')out.push(d.evidence);
+  if(t.c==='charge'){out.push(d.charge);if(t.k==='cum')out.push(d.cum);else if(t.k==='sale')out.push(d.sale)}
+  if(!out.length)out.push(d.unknown);
+  return out;
+}
+function drawFilters(){
+  const cnt=c=>LIST.filter(t=>c==='all'||t.c===c).length;
+  $('cats').innerHTML=['all','room','safe','card','tool','charge','police'].map(c=>`<button class="tg" data-c="${c}" aria-pressed="${cat===c}"><span>${esc(c==='all'?tx.all:tx.c[c])}<small>${cnt(c)}</small></span></button>`).join('');
+  $('rars').innerHTML=['u','e','l','x'].map(r=>`<button class="tg rr" data-r="${r}" aria-pressed="${rar===r}" style="border-bottom-color:${RC[r]}"><span>${esc(tx.r[r])}</span></button>`).join('');
+}
+function drawGrid(){
+  const q=$('q').value.trim().toLowerCase();
+  const v=LIST.filter(t=>(cat==='all'||t.c===cat)&&(!rar||t.r===rar)&&(!q||t.name.toLowerCase().includes(q)||locName(t).toLowerCase().includes(q)));
+  $('cnt').innerHTML=`${v.length}<small>${esc(tx.n)}</small>`;
+  $('grid').innerHTML=v.length?v.map(t=>`<button class="card" data-id="${t.id}"><div class="pic" style="${pos(t.id)}"></div><div class="nm">${esc(t.name)}</div><div class="ty">${esc(tx.k[t.k])}</div><div class="bar" style="background:${RC[t.r]}"></div></button>`).join(''):`<div class="empty">${esc(tx.none)}</div>`;
+}
+function open(id){
+  const t=LIST.find(x=>x.id===id);if(!t)return;
+  const box=$('box');box.style.setProperty('--c',RC[t.r]);
+  box.innerHTML=`<div class="pic" style="${pos(t.id)}"></div><div class="bh"><h2>${esc(t.name)}</h2><button class="x" id="cls" aria-label="${esc(tx.close)}">×</button></div>
+  <div class="meta"><span class="rv">● ${esc(tx.r[t.r])}</span><span>${esc(tx.k[t.k])}</span><span>${esc(tx.c[t.c])}</span></div>
+  <div class="desc">${descOf(t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  ${t.loc.length?`<div class="locs">${t.loc.map(l=>`<a href="map.html#${l}">${esc(tx.onMap)}: ${esc(LN[l]||l)} →</a>`).join('')}</div>`:''}
+  <p class="src">${esc(tx.src)}</p>`;
+  $('dlg').classList.remove('hide');document.body.style.overflow='hidden';
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  $('cls').focus();
+}
+function close(){$('dlg').classList.add('hide');document.body.style.overflow='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('q').placeholder=tx.q;$('q').setAttribute('aria-label',tx.q);
+  drawFilters();drawGrid();
+  const h=(location.hash||'').slice(1);if(h&&!$('dlg').classList.contains('hide'))open(h);
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawFilters();drawGrid()});
+$('rars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rar=rar===b.dataset.r?null:b.dataset.r;drawFilters();drawGrid()});
+$('q').addEventListener('input',drawGrid);
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.id==='cls')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').classList.contains('hide'))close()});
+CM.on('lang',apply);
+apply();
+const h0=(location.hash||'').slice(1);if(h0&&D.idx[h0]!=null)open(h0);
+}
+</script>
+</body>
+</html>

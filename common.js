@@ -2,14 +2,15 @@
    Команда работает через Firebase (config.js). Без него всё хранится в браузере. */
 (function(){
 const C={
-ru:{about:'О сайте',col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
-uk:{about:'Про сайт',col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
-it:{about:'Info',col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
-en:{about:'About',col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
+be:{all:'Прадметы',items:'Ключы',noto:'Вядомасць',about:'Пра сайт',col:'Калекцыі',farm:'Ферма',map:'Мапа',team:'Каманда',wipeIn:'Вайп праз',wipeNo:'Вайп: пазначце сервер',wipeDone:'Вайп прайшоў',solo:'Без каманды',d:'д',h:'г',m:'хв'},
+ru:{all:'Предметы',items:'Ключи',noto:'Известность',about:'О сайте',col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
+uk:{all:'Предмети',items:'Ключі',noto:'Відомість',about:'Про сайт',col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
+it:{all:'Oggetti',items:'Chiavi',noto:'Notorietà',about:'Info',col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
+en:{all:'Items',items:'Keys',noto:'Notoriety',about:'About',col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let lang=get('rr-lang');if(!C[lang])lang=({uk:'uk',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'ru');
+let lang=get('rr-lang');if(!C[lang])lang=({uk:'uk',be:'be',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'ru');
 const listeners={room:[],auth:[],lang:[]};
 const emit=(n,v)=>listeners[n].forEach(f=>{try{f(v)}catch(e){console.error(e)}});
 
@@ -46,7 +47,7 @@ function drawNav(){
   const at=wipe.at(),left=at?(at-Date.now())/1000:null;
   const wtxt=at==null?t.wipeNo:left<=0?t.wipeDone:`${t.wipeIn} <b>${fmtLeft(left)}</b>`;
   const tm=team.room?esc(team.room.name||team.room.code):t.solo;
-  nav.innerHTML=[['col','collections.html'],['farm','farm.html'],['map','map.html'],['team','team.html'],['about','about.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+
+  nav.innerHTML=[['col','collections.html'],['all','catalog.html'],['items','items.html'],['farm','farm.html'],['map','map.html'],['noto','notoriety.html'],['team','team.html'],['about','about.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+
    `<a class="chip${left!=null&&left<86400?' warn':''}" href="team.html#wipe">${wtxt}</a><a class="chip${team.room?' on':''}" href="team.html"><i></i>${tm}</a>`;
 }
 setInterval(drawNav,30000);

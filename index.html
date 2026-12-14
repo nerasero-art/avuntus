@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="analytics.js"></script>
+<script src="updates.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +44,7 @@ button{font:inherit;color:inherit}
 .hero p{font-size:clamp(17px,2.2vw,21px);color:var(--mute);margin:12px 0 0}
 </style>
 <div class="page">
-  <div class="langs" id="langs" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  <div class="langs" id="langs" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
   <header class="hero">
     <img src="img/logo.png" alt="Aventus" width="220" height="220">
     <h1 id="h1"></h1>
@@ -92,6 +93,7 @@ footer{margin-top:auto;padding-top:clamp(24px,5vh,56px);text-align:center;color:
 <script>
 {
 const L={
+be:{donL:'Падтрымаць праект',about:'Пра сайт і зваротная сувязь',t:'Aventus — сайт каманды',h1:'Сардэчна запрашаем на сайт каманды <b>Aventus</b>',pick:'Выберыце гульню, якая вам патрэбна',soon:'У распрацоўцы',ready:'Гатова',dotaP:'Раздзел хутка з’явіцца',rrP:'Калекцыі, ферма, мапа і камандныя пакоі',msg:'Раздзел Dota 2 зараз у распрацоўцы. Зазірніце пазней!',foot:'Фанацкі сайт каманды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
 ru:{donL:'Поддержать проект',about:'О сайте и обратная связь',t:'Aventus — сайт команды',h1:'Добро пожаловать на сайт команды <b>Aventus</b>',pick:'Выберите игру, которая вам нужна',soon:'В разработке',ready:'Готово',dotaP:'Раздел скоро появится',rrP:'Коллекции, ферма, карта и командные комнаты',msg:'Раздел Dota 2 сейчас в разработке. Загляните позже!',foot:'Фанатский сайт команды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
 uk:{donL:'Підтримати проєкт',about:'Про сайт і зворотний зв’язок',t:'Aventus — сайт команди',h1:'Ласкаво просимо на сайт команди <b>Aventus</b>',pick:'Виберіть гру, яка вам потрібна',soon:'У розробці',ready:'Готово',dotaP:'Розділ скоро з’явиться',rrP:'Колекції, ферма, мапа й командні кімнати',msg:'Розділ Dota 2 зараз у розробці. Загляньте пізніше!',foot:'Фанатський сайт команди Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
 it:{donL:'Sostieni il progetto',about:'Info sul sito e feedback',t:'Aventus — sito del team',h1:'Benvenuti sul sito del team <b>Aventus</b>',pick:'Scegli il gioco che ti serve',soon:'In sviluppo',ready:'Pronto',dotaP:'La sezione arriverà presto',rrP:'Collezioni, fattoria, mappa e stanze del team',msg:'La sezione Dota 2 è in sviluppo. Torna più tardi!',foot:'Sito fan del team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},

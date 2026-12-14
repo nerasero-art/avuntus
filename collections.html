@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="analytics.js"></script>
+<script src="updates.js"></script>
 <script src="common.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -53,7 +54,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="head">
     <div><nav class="pages" id="pages"></nav><h1 data-i="title">Коллекции для команды Aventus</h1></div>
     <div class="langs" id="langs" role="group" aria-label="Language">
-      <button data-l="ru" aria-pressed="true">RU</button><button data-l="uk" aria-pressed="false">UK</button><button data-l="it" aria-pressed="false">IT</button><button data-l="en" aria-pressed="false">EN</button>
+      <button data-l="ru" aria-pressed="true">RU</button><button data-l="uk" aria-pressed="false">UK</button><button data-l="be" aria-pressed="false">BE</button><button data-l="it" aria-pressed="false">IT</button><button data-l="en" aria-pressed="false">EN</button>
     </div>
   </div>
   <p data-i="sub">Все 34 набора для стола коллекций: что собрать, где взять каждый предмет и сколько вы заработаете.</p>
@@ -130,6 +131,14 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <script>
 {
 const L={
+be:{navCol:'Калекцыі',navFarm:'Ферма',title:'Калекцыі для каманды Aventus',sub:'Усе 34 наборы для стала калекцый: што сабраць, дзе ўзяць кожны прадмет і колькі вы заробіце. Адзначайце знойдзенае: без каманды прагрэс захоўваецца ў гэтым браўзеры, у пакоі каманды — агульны.',k1:'набораў сабрана',k2:'прадметаў адзначана',k3v:'$50–500 тыс.',k3:'цана адной скрыні',k4:'стол: $5 000 даследаванне + $15 000 купля',all:'Усе',q:'Знайсці прадмет або месца…',s1:'Па парадку',s2:'Па выгадзе',s3:'Па прагрэсе',hide:'Схаваць сабраныя',legend:'Зялёным адзначана, што можна купіць. Курсівам — падказка па тыпе прадмета: дакладнага месца для яго фанацкія базы пакуль не публікуюць.',reset:'Скінуць адзнакі',reset2:'Націсніце яшчэ раз, каб скінуць усё',done:'сабраны',buy:'Купіць:',find:'Знайсці:',fence:'Скупшчык',crate:'Скрыня',gain:'выгада',empty:'Нічога не знойдзена. Паспрабуйце іншую назву.',
+ch:'Шанцы выпадзення',chP:'Дакладных працэнтаў для калекцыйных прадметаў гульня не паказвае. Вось што вядома з файлаў гульні (патч ад 23 лістапада 2026):',what:'Што',chance:'Шанец',r1:'Фіксаваныя лут-кропкі ў Looty Bay і Ангары (294 з 295): у кожнай заўсёды адзін і той жа прадмет',r2:'Пачак грошай у банку Looty Bay',r3:'Сейфы, шафы, ячэйкі, выпадковыя знаходкі на вуліцы, ускрыты груз',srv:'вырашае сервер',chN:'Рэдкія прадметы для набораў Special і Unique выпадаюць з кантэйнераў і выпадковага луту. Іх шанец захоўваецца на серверы, таму любы «дакладны працэнт» у інтэрнэце — здагадка. Гульцы збіраюць статыстыку знаходак на robrun.city.',
+co:'Колькі каштуе адкрыць',open:'Адкрыццё',c1:'Стол калекцый + Basic (7 набораў)',c2:'Additional (7 набораў)',c3:'Special (10 набораў)',c4:'Unique (10 набораў)',coP:'Стол даследуецца ў дрэве Лэні, купляецца на ноўтбуку і ставіцца на базе. Пакладзіце прадметы, упакуйце набор і прадайце скрыню Кантрабандысту.',coN:'Unique-скрыня каштуе да сямі разоў даражэй, чым тыя ж прадметы ў Скупшчыка. Не прадавайце калекцыйныя прадметы па адным.',
+foot:'Фанацкая старонка каманды Aventus, не звязана з Kefir. Даныя з фанацкіх вікі (robrun-wiki.com, timesaver.gg, robruncompanion.com, wikily.gg, showgamer.com), снежань 2026; могуць мяняцца з патчамі. Цэны Скупшчыка — за ўвесь набор. Іконкі прадметаў — з гульні ROB RUN © Kefir.',
+th:{alc:'Алкаголь',car:'Аўта',eq:'Рыштунак',gun:'Зброя',jew:'Ювелірка',med:'Медыцына',el:'Электроніка',camp:'Кемпінг',col:'Калекцыянер',lux:'Раскоша',tac:'Тактыка',drv:'Вадзіцель',d1:'Бажаство I',gam:'Геймер',ngt:'Ноч',d2:'Бажаство II',smk:'Курылка',gsm:'Збраяр',nc:'Начны калекцыянер',pol:'Паліцыя',cook:'Кухар',exp:'Экспедыцыя',pb:'Плейбой',drn:'Дрон',roy:'Royal',glm:'Гламур',mst:'Майстар',star:'Зорка'},
+src:{alcShop:'крамы каля дома, запраўка, Seasons і Reef Hotel, стрыптыз-клуб, кавярні Ocean Breeze і Rusty Burgers',lootAlc:'толькі лут: алкаголь у крамах і кавярнях',lootCar:'толькі лут: скрыні з аўтазапчасткамі',gas:'запраўка',pharmSB:'аптэка Sunny Beach / Downtown',lootOnly:'толькі лут',lootSC:'толькі лут: крамы каля дома і кавярні',stereo:'лут; паводле аднаго з гайдаў — запраўка Downtown',pharm:'аптэка',burex:'аптэка, крамы каля дома, запраўка',nightfall:'лут ювелірных крам',carCr:'скрыні з аўтазапчасткамі',stove:'рэдкі лут пры ператрусе жылых дамоў',compr:'кантэйнеры з аўтазапчасткамі',krystal:'вельмі рэдка: алкакрамы',eason:'выпадковы лут, у тым ліку смеццевыя бакі',
+hJew:'тып — ювелірка: ювелірныя, Grand Hotel, сейфы',hAlc:'тып — алкаголь: алкакрамы і кавярні, скрыні',hCar:'тып — аўтазапчасткі: скрыні і машыны',hGun:'тып — збройнае: збройныя, участак, збройныя кейсы',hMed:'тып — медыцына: аптэкі і бальніца',hEl:'тып — электроніка: крамы электронікі, сейфы',hEq:'тып — рыштунак: кропкі з рыштункам',hMisc:'выпадковы лут: дамы, сейфы, смеццевыя бакі',hPd:'тып — паліцыя і электроніка: участак, сейфы',
+cAlc:'лут-кропкі з бутэлькамі: крамы каля дома, запраўка, кавярні, Grand Hotel',cCar:'лут: скрыні з аўтазапчасткамі',cCrb:'лут: кропкі з рыштункам',cGun:'лут: збройныя крамы, паліцэйскі ўчастак Parkside',cJew:'лут: ювелірныя крамы, Grand Hotel',cMed:'лут: аптэкі',cEl:'лут: крамы электронікі'}},
 ru:{navCol:'Коллекции',navFarm:'Ферма',title:'Коллекции для команды Aventus',sub:'Все 34 набора для стола коллекций: что собрать, где взять каждый предмет и сколько вы заработаете. Отмечайте найденное: без команды прогресс хранится в этом браузере, в комнате команды — общий.',k1:'наборов собрано',k2:'предметов отмечено',k3v:'$50–500 тыс.',k3:'цена одного ящика',k4:'стол: $5 000 исследование + $15 000 покупка',all:'Все',q:'Найти предмет или место…',s1:'По порядку',s2:'По выгоде',s3:'По прогрессу',hide:'Скрыть собранные',legend:'Зелёным отмечено, что можно купить. Курсивом — подсказка по типу предмета: точного места для него фанатские базы пока не публикуют.',reset:'Сбросить отметки',reset2:'Нажмите ещё раз, чтобы сбросить всё',done:'собран',buy:'Купить:',find:'Найти:',fence:'Скупщик',crate:'Ящик',gain:'выгода',empty:'Ничего не найдено. Попробуйте другое название.',
 ch:'Шансы выпадения',chP:'Точных процентов для коллекционных предметов игра не показывает. Вот что известно из файлов игры (патч от 23 ноября 2026):',what:'Что',chance:'Шанс',r1:'Фиксированные лут-точки в Looty Bay и Ангаре (294 из 295): в каждой всегда один и тот же предмет',r2:'Пачка денег в банке Looty Bay',r3:'Сейфы, шкафы, ячейки, случайные находки на улице, вскрытый груз',srv:'решает сервер',chN:'Редкие предметы для наборов Special и Unique выпадают из контейнеров и случайного лута. Их шанс хранится на сервере, поэтому любой «точный процент» в интернете — догадка. Игроки собирают статистику находок на robrun.city.',
 co:'Сколько стоит открыть',open:'Открытие',c1:'Стол коллекций + Basic (7 наборов)',c2:'Additional (7 наборов)',c3:'Special (10 наборов)',c4:'Unique (10 наборов)',coP:'Стол исследуется в дереве Ленни, покупается на ноутбуке и ставится на базе. Положите предметы, упакуйте набор и продайте ящик Контрабандисту.',coN:'Unique-ящик стоит до семи раз дороже, чем те же предметы у Скупщика. Не продавайте коллекционные предметы по одному.',
@@ -219,7 +228,7 @@ const ticks=()=>CM.room?(CM.room.ticks||{}):st;
 const save=()=>put('rr-col',JSON.stringify(st));
 const nav=(navigator.language||'ru').slice(0,2);
 let lang=CM.lang;
-const LOC={ru:'ru-RU',uk:'uk-UA',it:'it-IT',en:'en-US'};
+const LOC={ru:'ru-RU',uk:'uk-UA',be:'be-BY',it:'it-IT',en:'en-US'};
 let tx=L[lang];
 const money=v=>'$'+v.toLocaleString(LOC[lang]);
 const srcText=s=>FIXED[s[1]]||tx.src[s[1]];
@@ -269,7 +278,8 @@ function setLang(l){
 document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
 CM.on('lang',setLang);CM.on('room',render);
 grid.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked;if(CM.room){TM.setTick(k,on);const tk=CM.room.ticks||(CM.room.ticks={});if(on)tk[k]=TM.user.uid;else delete tk[k]}else{st[k]=on;if(!on)delete st[k];save()}render()});
-q.addEventListener('input',render);sort.addEventListener('change',render);hide.addEventListener('change',render);
+q.addEventListener('input',render);
+{const m=(location.hash||'').match(/^#q=(.+)/);if(m){try{q.value=decodeURIComponent(m[1])}catch(e){}render()}}sort.addEventListener('change',render);hide.addEventListener('change',render);
 reset.addEventListener('click',function(){if(this.dataset.c){if(CM.room){TM.clearTicks();CM.room.ticks={}}else{st={};save()}this.textContent=tx.reset;delete this.dataset.c;render()}else{this.dataset.c=1;this.textContent=tx.reset2}});
 setLang(lang);
 }
