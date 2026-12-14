@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Термін — Aventus</title>
+<meta name="claude:search" content="Калькулятор терміну після федерального рейду в ROB RUN: дослідження Ленні, майно бази, кущі, вантажі й гроші — скільки років отримає персонаж.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<script src="catalog.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Калькулятор терміну після рейду
+   VOICE: вирок судді — сухо, цифри крупно
+   IDEA: справа в суді: зліва конфіскат, вгорі — вирок у роках
+   COLOUR and TYPE: темна сторінка, червоні акценти; Russo One + Rubik
+   LAYOUT: шапка, панель вироку, вкладки (Ленні, база, кущі та вантажі, таблиця відсидки) */
+:root{color-scheme:dark;--bg:#101215;--card:#181b20;--ink:#eef0f3;--mute:#9aa1ac;--line:#262b33;--red:#e0242f;--u:#5fd93a;--e:#d44fe8;--l:#f2c200;--x:#e23b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="jail">
+
+<style>
+.top{background:#14161a;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.verdict{position:sticky;top:0;z-index:20;background:#16181c;border-bottom:1px solid var(--line);box-shadow:0 6px 20px #0008}
+.vd{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;padding:14px max(5vw,16px)}
+.yrs{font:clamp(44px,8vw,76px)/1 "Russo One",sans-serif;color:#fff}.yrs small{font:clamp(16px,2.4vw,22px) Rubik,sans-serif;color:var(--mute);margin-left:8px}
+.yrs.cap{color:var(--red)}
+.vs{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#c9ced6}.vs b{color:#fff;font-weight:700}
+.bar{grid-column:1/-1;height:8px;background:#23272e;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e0242f,#ff6a3d);width:0;transition:width .3s}
+.debt{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:14px}
+.debt input{width:20px;height:20px;accent-color:var(--red)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tb{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:15px "Russo One",Rubik,sans-serif;text-transform:uppercase;transform:skewX(-8deg)}
+.tb span{display:inline-block;transform:skewX(8deg)}.tb small{font:12px Rubik,sans-serif;color:var(--mute);margin-left:6px}
+.tb[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}.tb[aria-selected=true] small{color:#ffd9db}
+.sub{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#14161a;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:#eef0f3;color:#14161a;border-color:#eef0f3}
+.chip small{color:var(--mute);margin-left:4px}.chip[aria-pressed=true] small{color:#555}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.btn{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.btn.r{border-color:#5a2226;color:#ff9aa0}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.it{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);padding:8px 10px;border-left:4px solid #2c3138;cursor:pointer;user-select:none}
+.it.on{border-left-color:var(--red);background:#1f1416}
+.ico{width:44px;height:44px;background:#121417;border-radius:6px;background-repeat:no-repeat}
+.ico.no{display:grid;place-items:center;color:#4a515c;font:18px "Russo One",sans-serif}
+.nm{font-weight:500;line-height:1.2}.nm em{font-style:normal;color:var(--mute);font-size:13px;margin-left:4px}
+.mt{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.tier{color:#cfd4dc}.jy{color:#ffb35c}
+.ck{width:26px;height:26px;border-radius:6px;border:2px solid #4a515c;display:grid;place-items:center;font-weight:700;color:#fff}
+.it.on .ck{background:var(--red);border-color:var(--red)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:#14161a;cursor:pointer;font-size:18px;line-height:1}
+.qty input{width:44px;text-align:center;min-height:36px;border:1px solid var(--line);background:#0c0e11;border-radius:6px;font:inherit;color:inherit}
+.it.q{cursor:default}
+.money{display:grid;gap:8px;max-width:520px;margin-bottom:18px}
+.money label{font-size:14px;color:var(--mute)}
+.money input{min-height:48px;padding:0 14px;font-size:18px;border:1px solid var(--line);background:#0c0e11;border-radius:4px;color:inherit;font-family:inherit}
+h2.h{font-size:clamp(20px,3vw,26px);margin:22px 0 10px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-weight:500;color:var(--mute);font-size:13px}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.ok td{color:#7ee08a}.tbl tr.ok td:first-child::before{content:"✓ ";font-weight:700}
+.note{background:var(--card);border-left:4px solid var(--red);padding:12px 16px;margin:0 0 10px;color:#d4d8df;font-size:15px}
+.sv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 14px}
+.sv input{width:120px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:#0c0e11;color:inherit;font:inherit;border-radius:4px}
+.view{display:inline-flex;background:#1e2127;border-radius:22px;padding:3px;margin-bottom:12px}
+.view button{min-height:38px;padding:0 16px;border:0;border-radius:19px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.view button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+.tree{position:relative;height:min(78vh,820px);background:#23262b;border:1px solid #2f343b;overflow:hidden;touch-action:none;cursor:grab;border-radius:4px}
+.tree.drag{cursor:grabbing}
+.stg{position:absolute;left:0;top:0;transform-origin:0 0}
+.stg svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.stg path{fill:none;stroke:#5d636b;stroke-width:2}.stg path.on{stroke:#d9d4cc;stroke-width:2.5}
+.stg line.spine{stroke:#3a3f46;stroke-width:2}
+.nd{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:3px;border:1px solid #3d4248;border-radius:3px;background:#2b2d30;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.nd .ico{display:block;width:100%;height:100%;border-radius:2px;background-color:transparent;filter:grayscale(1) brightness(.55)}
+.nd.av{background:#34373b;border-color:#8a8f96}.nd.av .ico{filter:grayscale(.6) brightness(.85)}
+.nd.on{background:#a9a6a0;border-color:#e8e4dc}.nd.on .ico{filter:none}
+.nd:hover{transform:scale(1.08);z-index:2}.nd:hover .ico{filter:none}
+.nd b{position:absolute;left:3px;top:2px;font:700 9px/1 Rubik,sans-serif;color:#d0ccc4;text-shadow:0 1px 2px #000;pointer-events:none}
+.nd.on b{color:#1d1f22;text-shadow:none}
+.nd i.lk{position:absolute;right:-7px;bottom:-7px;font:700 9px/1 Rubik,sans-serif;font-style:normal;background:#ffb35c;color:#14161a;padding:2px 3px;border-radius:3px;pointer-events:none}
+.hub{position:absolute;width:104px;margin:0 0 0 -52px;transform:translateY(-50%);text-align:center}
+.hub .ph{position:relative;display:block;height:70px;background:#3a3d42;border:3px solid #ece8e1;border-radius:2px;box-shadow:0 4px 12px #0009;overflow:hidden}
+.hub .ph .ico{display:block;width:100%;height:100%;border-radius:0;background-color:#2f3237}
+.hub .cnt{position:absolute;right:3px;top:3px;font:700 11px/1 Rubik,sans-serif;background:#14161ae6;color:#fff;padding:3px 5px;border-radius:3px}
+.hub.full .cnt{background:#a3282b}
+.hub .lbp{display:inline-block;margin-top:-4px;position:relative;padding:4px 9px 5px;background:#d6d2cb;color:#22262b;border-radius:2px;font:12px/1 "Russo One",sans-serif;box-shadow:0 3px 8px #0006}
+.hub .lbp::after{content:"";display:block;width:60%;height:2px;margin:3px auto 0;background:#a3282b;border-radius:2px}
+.lenny{position:absolute;width:150px;transform:translate(-50%,-50%) rotate(-2deg);background:#ece8e1;color:#22262b;border-radius:2px;padding:6px 7px 8px;box-shadow:0 10px 24px #0009;font-size:11px}
+.lenny .ph{height:84px;background:#2a2320;display:grid;place-items:center;overflow:hidden}
+.lenny .ph svg{width:70px;height:84px}
+.lenny h3{font-size:22px;margin:6px 0 0}.lenny .who{color:#6b7076;font-size:10.5px}
+.lenny .kv{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;color:#565c63}
+.lenny .kv b{font:15px "Russo One",sans-serif;color:#22262b}
+.lenny .mtr{height:4px;background:#d3ccc0;border-radius:2px;margin:3px 0 2px;overflow:hidden}.lenny .mtr i{display:block;height:100%;background:#a3282b}
+.zc{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zc button{width:44px;height:44px;border-radius:6px;border:1px solid #3d4248;background:#1a1c20ee;color:#eef0f3;font-size:20px;cursor:pointer}
+.tip{position:absolute;left:10px;bottom:10px;right:64px;z-index:3;background:#14161af2;border:1px solid var(--line);border-left:4px solid #a3282b;border-radius:4px;padding:8px 12px;font-size:14px;pointer-events:none}
+.tip:empty{display:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid #3d4248;background:#2b2d30}
+.leg i.a{background:#34373b;border-color:#8a8f96}.leg i.o{background:#a9a6a0;border-color:#e8e4dc}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+footer{color:var(--mute)}
+@media(max-width:600px){.vd{grid-template-columns:auto 1fr;gap:2px 12px;padding:8px 16px}.yrs{font-size:38px}.yrs small{font-size:14px;margin-left:4px}.vs{font-size:12px;gap:0 10px;line-height:1.4}.debt{font-size:12px;min-height:30px;line-height:1.25}.debt input{width:16px;height:16px}.bar{height:5px}.tree{height:62vh}.it{grid-template-columns:40px 1fr auto}.ico{width:40px;height:40px}}
+</style>
+
+<div class="verdict" id="verdict"><div class="vd">
+  <div class="yrs" id="yrs">0<small></small></div>
+  <div>
+    <div class="vs" id="vs"></div>
+    <label class="debt"><input type="checkbox" id="debt"><span data-i="debt"></span></label>
+  </div>
+  <div class="bar"><i id="barI"></i></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section id="pLenny"></section>
+  <section id="pBase" class="hide"></section>
+  <section id="pLoot" class="hide"></section>
+  <section id="pTable" class="hide"></section>
+  <section id="pRules" class="hide"></section>
+</div></main>
+
+<footer class="band"><div class="wrap" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+/* Дані: ROB RUN © Kefir. Цифри з фанатських джерел (robrun.info/mechanics/police, robrun-wiki.com, robruncalc.com), грудень 2026. */
+const RS=[ // [назва, гілка, рівень поселення, дослідження $, років відсидки для відкриття]
+['Settlement Title (district 1)','doc',0,100000],['Land Plot Title (district 1)','doc',0,50000],["Sergeant's Badge",'doc',1,30000],['Settlement Title (district 2)','doc',1,500000],['Land Plot Title (district 2)','doc',1,200000],["Lieutenant's Badge",'doc',2,200000],['Settlement Title (district 3)','doc',2,2000000],['Land Plot Title (district 3)','doc',2,1000000],["Captain's Badge",'doc',3,500000],
+['Fukurou Tensa','veh',1,50000],['Longhorn Van','veh',1,50000],['Steering Rack','veh',2,100000],['ECU','veh',1,30000],['Intercooler','veh',2,120000],['Royal E','veh',2,200000],['Longhorn Titan','veh',2,200000],['Trunk Bags','veh',1,20000],['Racing Rotor','veh',2,100000,75],['Reinforced Steering Rack','veh',3,220000],['Improved ECU','veh',2,160000],['Improved Intercooler','veh',3,200000],['Longhorn Wild','veh',3,500000],['Turbo Kit','veh',2,110000],['Royal J','veh',3,500000],['Cargo Rack','veh',2,150000],['Police Radio (car)','veh',3,200000,275],['Large Trunk Bags','veh',2,130000],['Romanov R8','veh',3,2000000],['High-performance ECU','veh',3,260000],['Buletti Soltempra','veh',3,2000000],['Improved Turbo Kit','veh',3,210000],['Reinforced Cargo Rack','veh',3,250000],['Spacious Trunk Bags','veh',3,220000],
+['Mesh Fence','con',1,25000],['Trailer','con',1,0],['Car Lift','con',1,5000],['Electronic Fuse (protection 1)','con',1,10000],['Metal Fence','con',2,100000],['Small House','con',2,200000],['Car Garage','con',1,10000],['Workshop','con',1,125000],['Electronic Fuse (protection 3)','con',2,150000],['Alarm System (owner only)','con',2,25000],['Alarm System (whole location)','con',1,15000,105],['Concrete Fence','con',3,200000],['Large Car Garage','con',2,40000],['Warehouse','con',1,130000],['Electronic Fuse (protection 5)','con',3,500000],['Clan Alarm System','con',2,50000],['Helipad','con',2,200000],
+['First Aid Cabinet','fur',1,5000],['Banknote Counter (1 of 3)','fur',1,10000],['Contraband Workbench','fur',1,20000],['Cargo Workbench','fur',1,5000],['Small Nightstand','fur',1,15000],['Small Rack','fur',1,12000],['Collection Table','fur',1,5000],['Banknote Counter (2 of 3)','fur',2,50000],['Toolbox (1 of 2)','fur',2,150000],['Label Printer (1 of 2)','fur',1,15000],['Locksmith Tools','fur',1,20000],['Small Safe','fur',1,50000],['Medium Nightstand','fur',2,30000],['Medium Rack','fur',2,25000],['Small Security Cabinet','fur',1,40000,30],['Additional Collection','fur',1,25000],['Banknote Counter (3 of 3)','fur',3,150000],['Toolbox (2 of 2)','fur',3,300000],['Label Printer (2 of 2)','fur',3,75000],['Cargo Saw','fur',2,45000],['Medium Safe','fur',2,100000],['Large Nightstand','fur',3,50000],['Large Rack','fur',3,45000],['Medium Security Cabinet','fur',2,90000,140],['Special Collection','fur',2,50000],['Bench Vise','fur',3,100000],['Large Safe','fur',3,150000],['Large Security Cabinet','fur',3,130000,500],['Unique Collection','fur',3,100000],
+['DP-9 Mk1','wpn',0,0],['Harris 500 Mk1','wpn',0,15000],['MC-10 Mk1','wpn',0,15000],['KL-545 Mk1','wpn',1,25000],['DP-9 Mk2','wpn',1,25000],['LBR-44 Mk1','wpn',2,100000],['ORDR-12 Mk1','wpn',2,160000],['Harris 500 Mk2','wpn',1,30000],['CB45 Mk1','wpn',1,15000,15],['MC-10 Mk2','wpn',1,30000],['JP-7 Mk1','wpn',2,160000],['KL-545 Mk2','wpn',1,50000],['RC 5.56 Mk1','wpn',2,200000],['STAR-H Mk1','wpn',2,100000,180],['Vulture 50 Mk1','wpn',3,300000],['LBR-44 Mk2','wpn',2,200000],['ORDR-12 Mk2','wpn',2,320000],['TAG-12K Mk1','wpn',3,400000],['Harris 500 Mk3','wpn',2,60000],['CB45 Mk2','wpn',1,30000,25],['MC-10 Mk3','wpn',2,60000],['AP Scalar Mk1','wpn',3,400000],['JP-7 Mk2','wpn',2,320000],['KL-545 Mk3','wpn',2,100000],['SR Reaper Mk1','wpn',3,400000],['RC 5.56 Mk2','wpn',2,400000],['DRM-14 Mk1','wpn',3,200000,950],['STAR-H Mk2','wpn',2,200000,190],['Vulture 50 Mk2','wpn',3,600000],['ORDR-12 Mk3','wpn',3,640000],['TAG-12K Mk2','wpn',3,800000],['CB45 Mk3','wpn',2,60000,35],['AP Scalar Mk2','wpn',3,800000],['JP-7 Mk3','wpn',3,640000],['SR Reaper Mk2','wpn',3,800000],['RC 5.56 Mk3','wpn',3,800000],['DRM-14 Mk2','wpn',3,400000,975],['STAR-H Mk3','wpn',3,400000,200],['TAG-12K Mk3','wpn',3,1600000],['AP Scalar Mk3','wpn',3,1600000],['SR Reaper Mk3','wpn',3,1600000],['DRM-14 Mk3','wpn',3,800000,1000],
+['Grow Room','prod',1,150000],['Chemical Laboratory','prod',1,160000],['Grow Table','prod',1,30000],['Lab Table','prod',1,10000],['Chemical Reactor (1 of 3)','prod',1,20000],['Fan','prod',1,100000],['Laboratory Scales','prod',2,15000,335],['Chemical Reactor (2 of 3)','prod',2,150000],['Industrial Engine','prod',1,10000],['Industrial Freezer (1 of 3)','prod',1,15000],['Water Pump','prod',2,200000],['Chemical Reactor (3 of 3)','prod',3,350000],['Industrial Thermometer','prod',2,50000],['Industrial Freezer (2 of 3)','prod',2,30000],['Improved Evaporator','prod',2,40000],['UV Lamp','prod',3,500000],['Chemical Converter','prod',3,150000],['Industrial Freezer (3 of 3)','prod',3,100000],['Quality Refrigerant','prod',3,100000],
+['Light Body Armor','eq',0,5000],['Sports Bag (1 of 3)','eq',0,5000],['Versatile Pouch (1 of 4)','eq',0,5000],['Steel Plate','eq',0,5000],['Medium Body Armor','eq',1,15000],['Sports Bag (2 of 3)','eq',2,35000],['Versatile Pouch (2 of 4)','eq',1,10000],['Painkillers (1 of 2)','eq',0,10000],['Steel Plate (Legendary)','eq',3,100000,225],['Assault Body Armor','eq',2,250000],['Sports Bag (3 of 3)','eq',3,150000],['Versatile Pouch (3 of 4)','eq',2,25000],['Flash Grenade','eq',1,25000],['Painkillers (2 of 2)','eq',2,20000],['AFAK','eq',1,5000,5],['Heavy Body Armor','eq',3,500000],['Versatile Pouch (4 of 4)','eq',3,50000],['Frag Grenade','eq',2,75000],['Injector (1 of 2)','eq',2,25000],['Injector (2 of 2)','eq',3,50000],
+['Action Camera (1 of 3)','gad',0,5000],['Lockpick','gad',0,5000],['Police Radio','gad',2,25000,60],['Cargo Sheet','gad',2,50000,410],['Action Camera (2 of 3)','gad',2,35000],['Code Tablet','gad',2,25000],['Master Key','gad',2,50000],['Mini Drill','gad',2,100000],['Action Camera (3 of 3)','gad',3,80000],['USB Hacking Tool','gad',2,50000],['Deposit Box Keys','gad',3,100000]];
+const PR=[ // майно: [назва, категорія, тир, ціна покупки $] — рахується 40%
+['Trailer','house',1,10000],['Small House','house',2,600000],['Mansion','house',3,1500000],
+['Farm Fence','fence',0,600],['Mesh Fence','fence',1,15000],['Metal Fence','fence',2,50000],['Concrete Fence','fence',3,500000],
+['Car Garage','bld',1,25000],['Large Car Garage','bld',2,70000],['Car Lift','bld',1,10000],['Workshop','bld',1,75000],['Warehouse','bld',1,100000],['Grow Room','bld',1,100000],['Chemical Laboratory','bld',1,110000],['Helipad','bld',2,500000],
+['Land Plot Title (district 1)','doc',1,100000],['Land Plot Title (district 2)','doc',2,800000],['Land Plot Title (district 3)','doc',3,2000000],['Settlement Title (district 1)','doc',1,200000],['Settlement Title (district 2)','doc',2,2000000],['Settlement Title (district 3)','doc',3,6000000],
+['Cargo Workbench','fur',1,15000],['Contraband Workbench','fur',1,20000],['Collection Table','fur',1,15000],['First Aid Cabinet','fur',1,15000],['Grow Table','fur',1,40000],['Lab Table','fur',1,15000],['Chemical Reactor','fur',1,40000],['Chemical Reactor','fur',2,300000],['Chemical Reactor','fur',3,700000],['Small Rack','fur',1,3500],['Medium Rack','fur',2,26500],['Large Rack','fur',3,46500],['Small Security Cabinet','fur',1,30300],['Medium Security Cabinet','fur',2,70000],['Large Security Cabinet','fur',3,132000],['Small Nightstand','fur',1,4000],['Medium Nightstand','fur',2,29200],['Large Nightstand','fur',3,45400],['Small Safe','fur',1,32000],['Medium Safe','fur',2,68000],['Large Safe','fur',3,127000],
+['Locksmith Tools','upg',1,15000],['Cargo Saw','upg',2,41000],['Bench Vise','upg',3,250000],['Label Printer','upg',1,30000],['Toolbox','upg',2,200000],['Toolbox','upg',3,400000],['Banknote Counter','upg',1,30000],['Banknote Counter','upg',2,65000],['Banknote Counter','upg',3,150000],['Additional Collection','upg',1,34000],['Special Collection','upg',2,100000],['Unique Collection','upg',3,250000],['Fan','upg',1,25000],['Water Pump','upg',2,70000],['UV Lamp','upg',3,250000],['Laboratory Scales','upg',2,15000],['Industrial Engine','upg',1,20000],['Industrial Freezer','upg',1,20000],['Industrial Freezer','upg',2,90000],['Industrial Freezer','upg',3,250000],['Improved Evaporator','upg',2,100000],['Industrial Thermometer','upg',2,120000],['Quality Refrigerant','upg',3,250000],['Chemical Converter','upg',3,300000],
+['Longhorn Van','veh',1,180000],['Fukurou Tensa','veh',1,200000],['Longhorn Titan','veh',2,900000],['Royal E','veh',2,1000000],['Royal J','veh',3,4000000],['Longhorn Wild','veh',3,4500000],['Buletti Soltempra','veh',3,10000000],['Romanov R8','veh',3,10000000],
+['ECU','tun',1,14000],['Improved ECU','tun',2,75000],['High-performance ECU','tun',3,330000],['Turbo Kit','tun',2,79500],['Improved Turbo Kit','tun',3,238000],['Intercooler','tun',2,72000],['Improved Intercooler','tun',3,270000],['Steering Rack','tun',2,68000],['Reinforced Steering Rack','tun',3,270000],['Racing Rotor','tun',2,61500],['Trunk Bags','tun',1,1200],['Large Trunk Bags','tun',2,70500],['Spacious Trunk Bags','tun',3,270000],['Cargo Rack','tun',2,86500],['Reinforced Cargo Rack','tun',3,350000],['Police Radio (car)','tun',3,300000],
+['Electronic Fuse (protection 1)','sec',1,20000],['Electronic Fuse (protection 3)','sec',2,100000],['Electronic Fuse (protection 5)','sec',3,250000],['Alarm System (whole location)','sec',1,30000],['Alarm System (owner only)','sec',2,60000],['Clan Alarm System','sec',2,200000]];
+const LT=[ // кущі та вантажі — 100%
+['Growing Bush','bush',1,20000],['Growing Bush','bush',2,30000],['Growing Bush','bush',3,40000],['Mature Bush','bush',1,30000],['Mature Bush','bush',2,45000],['Mature Bush','bush',3,60000],
+['Collection Crate','cargo',1,50000],['Rare Collection Crate','cargo',2,150000],['Unique Collection Crate','cargo',3,500000],['Golden Statue','cargo',3,250000],['Portable Safe','cargo',2,100000],['Expensive Safe','cargo',3,200000],['Valuable Cargo','cargo',3,150000],['Bank Money Bag','cargo',3,60000],['Powder Bag','cargo',1,25000],['Pure Powder Bag','cargo',2,40000],['Perfect Powder Bag','cargo',3,60000],['Contraband Cargo','cargo',1,10000],['Premium Cargo','cargo',2,35000],['Rarity Cargo','cargo',3,40000],['Suitcase','cargo',1,25000],['Reagent Canisters','cargo',1,20000],['Quality Reagents','cargo',2,30000],['Crystalline Concentrate','cargo',1,10000],['Crystalline Concentrate','cargo',2,15000],['Crystalline Concentrate','cargo',3,25000],['Hard Crystals','cargo',1,30000],['Hard Crystals','cargo',2,45000],['Hard Crystals','cargo',3,75000],['Weapon Parts Box','cargo',1,25000],['Weapon Parts Box','cargo',2,40000],['Weapon Parts Box','cargo',3,120000]];
+const PAR={'Trunk Bags':'Longhorn Van','ECU':'Fukurou Tensa','Steering Rack':'Fukurou Tensa','Racing Rotor':'Steering Rack','Royal E':'Fukurou Tensa','Turbo Kit':'Royal E','Intercooler':'Fukurou Tensa','Large Trunk Bags':'Trunk Bags','Longhorn Titan':'Longhorn Van','Cargo Rack':'Longhorn Titan','Improved ECU':'ECU','Improved Intercooler':'Intercooler','Police Radio (car)':'Longhorn Titan','Improved Turbo Kit':'Turbo Kit','Spacious Trunk Bags':'Large Trunk Bags','Reinforced Steering Rack':'Steering Rack','Reinforced Cargo Rack':'Cargo Rack','High-performance ECU':'Improved ECU','Longhorn Wild':'Royal E','Royal J':'Longhorn Titan','Buletti Soltempra':'Longhorn Wild',
+'CB45 Mk1':'MC-10 Mk1','DP-9 Mk2':'DP-9 Mk1','CB45 Mk2':'CB45 Mk1','Harris 500 Mk2':'Harris 500 Mk1','MC-10 Mk2':'MC-10 Mk1','KL-545 Mk2':'KL-545 Mk1','CB45 Mk3':'CB45 Mk2','Harris 500 Mk3':'Harris 500 Mk2','MC-10 Mk3':'MC-10 Mk2','KL-545 Mk3':'KL-545 Mk2','LBR-44 Mk1':'DP-9 Mk1','STAR-H Mk1':'KL-545 Mk1','JP-7 Mk1':'MC-10 Mk1','ORDR-12 Mk1':'Harris 500 Mk1','LBR-44 Mk2':'LBR-44 Mk1','RC 5.56 Mk1':'KL-545 Mk1','STAR-H Mk2':'STAR-H Mk1','JP-7 Mk2':'JP-7 Mk1','ORDR-12 Mk2':'ORDR-12 Mk1','RC 5.56 Mk2':'RC 5.56 Mk1','DRM-14 Mk1':'RC 5.56 Mk1','Vulture 50 Mk1':'LBR-44 Mk1','AP Scalar Mk1':'JP-7 Mk1','DRM-14 Mk2':'DRM-14 Mk1','SR Reaper Mk1':'RC 5.56 Mk1','STAR-H Mk3':'STAR-H Mk2','TAG-12K Mk1':'ORDR-12 Mk1','Vulture 50 Mk2':'Vulture 50 Mk1','JP-7 Mk3':'JP-7 Mk2','ORDR-12 Mk3':'ORDR-12 Mk2','AP Scalar Mk2':'AP Scalar Mk1','DRM-14 Mk3':'DRM-14 Mk2','RC 5.56 Mk3':'RC 5.56 Mk2','SR Reaper Mk2':'SR Reaper Mk1','TAG-12K Mk2':'TAG-12K Mk1','AP Scalar Mk3':'AP Scalar Mk2','SR Reaper Mk3':'SR Reaper Mk2','TAG-12K Mk3':'TAG-12K Mk2',
+'Steel Plate':'Light Body Armor','Medium Body Armor':'Light Body Armor','Sports Bag (2 of 3)':'Sports Bag (1 of 3)','Versatile Pouch (2 of 4)':'Versatile Pouch (1 of 4)','Painkillers (1 of 2)':'Versatile Pouch (1 of 4)','Steel Plate (Legendary)':'Steel Plate','Assault Body Armor':'Medium Body Armor','Sports Bag (3 of 3)':'Sports Bag (2 of 3)','Versatile Pouch (3 of 4)':'Versatile Pouch (2 of 4)','Flash Grenade':'Versatile Pouch (2 of 4)','Painkillers (2 of 2)':'Painkillers (1 of 2)','AFAK':'Painkillers (1 of 2)','Heavy Body Armor':'Assault Body Armor','Versatile Pouch (4 of 4)':'Versatile Pouch (3 of 4)','Frag Grenade':'Flash Grenade','Injector (1 of 2)':'Painkillers (2 of 2)','Injector (2 of 2)':'Injector (1 of 2)',
+'Cargo Sheet':'Action Camera (1 of 3)','Action Camera (2 of 3)':'Action Camera (1 of 3)','Code Tablet':'Action Camera (1 of 3)','Master Key':'Lockpick','Mini Drill':'Lockpick','Action Camera (3 of 3)':'Action Camera (2 of 3)','USB Hacking Tool':'Code Tablet','Deposit Box Keys':'USB Hacking Tool',
+'Banknote Counter (2 of 3)':'Banknote Counter (1 of 3)','Toolbox (1 of 2)':'Contraband Workbench','Label Printer (1 of 2)':'Contraband Workbench','Locksmith Tools':'Cargo Workbench','Small Safe':'Small Nightstand','Medium Nightstand':'Small Nightstand','Medium Rack':'Small Rack','Small Security Cabinet':'Small Rack','Additional Collection':'Collection Table','Banknote Counter (3 of 3)':'Banknote Counter (2 of 3)','Toolbox (2 of 2)':'Toolbox (1 of 2)','Label Printer (2 of 2)':'Label Printer (1 of 2)','Cargo Saw':'Locksmith Tools','Medium Safe':'Small Safe','Large Nightstand':'Medium Nightstand','Large Rack':'Medium Rack','Medium Security Cabinet':'Small Security Cabinet','Special Collection':'Additional Collection','Bench Vise':'Cargo Saw','Large Safe':'Medium Safe','Large Security Cabinet':'Medium Security Cabinet','Unique Collection':'Special Collection',
+'Grow Table':'Grow Room','Lab Table':'Chemical Laboratory','Chemical Reactor (1 of 3)':'Chemical Laboratory','Fan':'Grow Table','Laboratory Scales':'Lab Table','Chemical Reactor (2 of 3)':'Chemical Reactor (1 of 3)','Industrial Engine':'Chemical Reactor (1 of 3)','Industrial Freezer (1 of 3)':'Chemical Reactor (1 of 3)','Water Pump':'Fan','Chemical Reactor (3 of 3)':'Chemical Reactor (2 of 3)','Industrial Thermometer':'Industrial Engine','Industrial Freezer (2 of 3)':'Industrial Freezer (1 of 3)','Improved Evaporator':'Industrial Freezer (1 of 3)','UV Lamp':'Water Pump','Chemical Converter':'Industrial Thermometer','Industrial Freezer (3 of 3)':'Industrial Freezer (2 of 3)','Quality Refrigerant':'Improved Evaporator',
+'Settlement Title (district 2)':'Settlement Title (district 1)','Land Plot Title (district 2)':'Land Plot Title (district 1)',"Lieutenant's Badge":"Sergeant's Badge",'Settlement Title (district 3)':'Settlement Title (district 2)','Land Plot Title (district 3)':'Land Plot Title (district 2)',"Captain's Badge":"Lieutenant's Badge",
+'Metal Fence':'Mesh Fence','Small House':'Trailer','Car Garage':'Car Lift','Workshop':'Car Lift','Electronic Fuse (protection 3)':'Electronic Fuse (protection 1)','Alarm System (owner only)':'Electronic Fuse (protection 1)','Alarm System (whole location)':'Electronic Fuse (protection 1)','Concrete Fence':'Metal Fence','Large Car Garage':'Car Garage','Warehouse':'Workshop','Electronic Fuse (protection 5)':'Electronic Fuse (protection 3)','Clan Alarm System':'Alarm System (owner only)','Helipad':'Large Car Garage'};
+const YEAR=500000,CAP=40,DEBT=10,SHARE=.4;
+const BR=['doc','veh','con','fur','wpn','prod','eq','gad'],PC=['house','fence','bld','doc','fur','upg','veh','tun','sec'];
+const L={
+uk:{bm:'чорний ринок',unl:'Відкрито',spentS:'Витрачено',lgL:'закрито',lgA:'можна дослідити',lgO:'досліджено',vTree:'Дерево',vList:'Список',tHint:'Натисніть на поставку — позначиться вона й усе, що потрібно перед нею. Натисніть ще раз — зніметься вона й усе після неї. Перетягуйте й наближайте дерево.',title:'Калькулятор терміну',sub:'Скільки років отримає персонаж після федерального рейду. Позначте дослідження Ленні, майно бази, кущі, вантажі й гроші — побачите вирок.',yrs:'років',debt:'Сплачено борг Ленні $1 000 000 чистими (+10 років понад ліміт)',counted:'Зараховано',next:'До наступного року',cap:'До ліміту 40 років',capHit:'Ліміт штату досягнуто',tabs:{lenny:'Дослідження Ленні',base:'Майно бази',loot:'Гроші, кущі, вантажі',table:'Відкриття за роки',rules:'Правила'},
+br:{doc:'Документи',veh:'Транспорт',con:'Будівництво',fur:'Меблі',wpn:'Зброя',prod:'Виробництво',eq:'Спорядження',gad:'Гаджети'},pc:{house:'Будинок',fence:'Паркан',bld:'Споруди',doc:'Документи',fur:'Меблі',upg:'Покращення',veh:'Транспорт',tun:'Тюнінг',sec:'Охорона'},
+all:'Усі',markAll:'Позначити всі',clear:'Очистити',done:'позначено',res:'дослідження',spent:'Витрачено на дослідження',tier:'Рівень',start:'старт',jailN:'відкривається за {n} р.',free:'безкоштовно',
+baseNote:'Куплене майно рахується як 40% від ціни покупки. Цю частку гра офіційно не публікує — її вивели гравці з вироків.',lootNote:'Гроші, кущі й вантажі рахуються повністю.',cash:'Гроші, які конфіскують ($)',
+tblNote:'Деякі поставки Ленні відкриваються лише після певної кількості років за ґратами (сума за всі вироки персонажа). Вкажіть, скільки років уже відсиділи.',served:'Відсиджено років',th:['Поставка','Гілка','Потрібно років'],
+rules:['Кожні повні $500 000 зарахованого — 1 рік. Залишок менше $500 000 не рахується.','Максимум 40 років за один штат — це $20 000 000 зарахованого.','Борг Ленні: якщо сплатити $1 000 000 чистими грошима, дають разово +10 років понад ліміт. Конфісковані гроші дають лише 2 роки.','За день можна отримати не більше 40 років (без бонусних), за все життя персонажа — до 1 200 років.','Дослідження, гроші, кущі й вантажі — 100%. Майно (нерухомість, земля, авто, встановлені покращення, запобіжники) — 40% ціни покупки.'],
+dist:'район',prot:'захист',owner:'лише власник',whole:'уся локація',car:'авто',leg:'легендарний',foot:'Фанатський сайт команди Aventus, не пов’язаний з Kefir. Цифри з фанатських джерел (robrun.info, robrun-wiki.com, robruncalc.com), грудень 2026 — можуть змінюватися з патчами. ROB RUN © Kefir.'},
+ru:{bm:'чёрный рынок',unl:'Открыто',spentS:'Потрачено',lgL:'закрыто',lgA:'можно исследовать',lgO:'исследовано',vTree:'Дерево',vList:'Список',tHint:'Нажмите на поставку — отметится она и всё, что нужно до неё. Нажмите ещё раз — снимется она и всё после неё. Перетаскивайте и приближайте дерево.',title:'Калькулятор срока',sub:'Сколько лет получит персонаж после федерального рейда. Отметьте исследования Ленни, имущество базы, кусты, грузы и деньги — увидите приговор.',yrs:'лет',debt:'Оплачен долг Ленни $1 000 000 чистыми (+10 лет сверх лимита)',counted:'Засчитано',next:'До следующего года',cap:'До лимита 40 лет',capHit:'Лимит штата достигнут',tabs:{lenny:'Исследования Ленни',base:'Имущество базы',loot:'Деньги, кусты, грузы',table:'Открытие за годы',rules:'Правила'},
+br:{doc:'Документы',veh:'Транспорт',con:'Строительство',fur:'Мебель',wpn:'Оружие',prod:'Производство',eq:'Снаряжение',gad:'Гаджеты'},pc:{house:'Дом',fence:'Забор',bld:'Постройки',doc:'Документы',fur:'Мебель',upg:'Улучшения',veh:'Транспорт',tun:'Тюнинг',sec:'Охрана'},
+all:'Все',markAll:'Отметить все',clear:'Очистить',done:'отмечено',res:'исследование',spent:'Потрачено на исследования',tier:'Уровень',start:'старт',jailN:'открывается за {n} л.',free:'бесплатно',
+baseNote:'Купленное имущество считается как 40% от цены покупки. Эту долю игра официально не публикует — её вывели игроки по приговорам.',lootNote:'Деньги, кусты и грузы считаются полностью.',cash:'Деньги, которые конфискуют ($)',
+tblNote:'Некоторые поставки Ленни открываются только после определённого числа лет за решёткой (сумма за все приговоры персонажа). Укажите, сколько лет уже отсидели.',served:'Отсижено лет',th:['Поставка','Ветка','Нужно лет'],
+rules:['Каждые полные $500 000 засчитанного — 1 год. Остаток меньше $500 000 не считается.','Максимум 40 лет за один штат — это $20 000 000 засчитанного.','Долг Ленни: если оплатить $1 000 000 чистыми деньгами, дают разово +10 лет сверх лимита. Конфискованные деньги дают только 2 года.','За день можно получить не больше 40 лет (без бонусных), за всю жизнь персонажа — до 1 200 лет.','Исследования, деньги, кусты и грузы — 100%. Имущество (недвижимость, земля, авто, установленные улучшения, предохранители) — 40% цены покупки.'],
+dist:'район',prot:'защита',owner:'только владелец',whole:'вся локация',car:'авто',leg:'легендарная',foot:'Фанатский сайт команды Aventus, не связан с Kefir. Цифры из фанатских источников (robrun.info, robrun-wiki.com, robruncalc.com), декабрь 2026 — могут меняться с патчами. ROB RUN © Kefir.'},
+be:{bm:'чорны рынак',unl:'Адкрыта',spentS:'Выдаткавана',lgL:'закрыта',lgA:'можна даследаваць',lgO:'даследавана',vTree:'Дрэва',vList:'Спіс',tHint:'Націсніце на пастаўку — адзначыцца яна і ўсё, што трэба да яе. Націсніце яшчэ раз — здымецца яна і ўсё пасля яе. Перацягвайце і набліжайце дрэва.',title:'Калькулятар тэрміну',sub:'Колькі гадоў атрымае персанаж пасля федэральнага рэйду. Адзначце даследаванні Лэні, маёмасць базы, кусты, грузы і грошы — убачыце прысуд.',yrs:'гадоў',debt:'Аплачаны доўг Лэні $1 000 000 чыстымі (+10 гадоў звыш ліміту)',counted:'Залічана',next:'Да наступнага года',cap:'Да ліміту 40 гадоў',capHit:'Ліміт штата дасягнуты',tabs:{lenny:'Даследаванні Лэні',base:'Маёмасць базы',loot:'Грошы, кусты, грузы',table:'Адкрыццё за гады',rules:'Правілы'},
+br:{doc:'Дакументы',veh:'Транспарт',con:'Будаўніцтва',fur:'Мэбля',wpn:'Зброя',prod:'Вытворчасць',eq:'Рыштунак',gad:'Гаджэты'},pc:{house:'Дом',fence:'Плот',bld:'Пабудовы',doc:'Дакументы',fur:'Мэбля',upg:'Паляпшэнні',veh:'Транспарт',tun:'Цюнінг',sec:'Ахова'},
+all:'Усе',markAll:'Адзначыць усе',clear:'Ачысціць',done:'адзначана',res:'даследаванне',spent:'Выдаткавана на даследаванні',tier:'Узровень',start:'старт',jailN:'адкрываецца за {n} г.',free:'бясплатна',
+baseNote:'Купленая маёмасць лічыцца як 40% ад цаны пакупкі. Гэтую долю гульня афіцыйна не публікуе — яе вывелі гульцы па прысудах.',lootNote:'Грошы, кусты і грузы лічацца цалкам.',cash:'Грошы, якія канфіскуюць ($)',
+tblNote:'Некаторыя пастаўкі Лэні адкрываюцца толькі пасля пэўнай колькасці гадоў за кратамі (сума за ўсе прысуды персанажа). Пазначце, колькі гадоў ужо адсядзелі.',served:'Адседжана гадоў',th:['Пастаўка','Галіна','Патрэбна гадоў'],
+rules:['Кожныя поўныя $500 000 залічанага — 1 год. Рэшта меншая за $500 000 не лічыцца.','Максімум 40 гадоў за адзін штат — гэта $20 000 000 залічанага.','Доўг Лэні: калі аплаціць $1 000 000 чыстымі грашыма, даюць аднаразова +10 гадоў звыш ліміту. Канфіскаваныя грошы даюць толькі 2 гады.','За дзень можна атрымаць не больш за 40 гадоў (без бонусных), за ўсё жыццё персанажа — да 1 200 гадоў.','Даследаванні, грошы, кусты і грузы — 100%. Маёмасць (нерухомасць, зямля, аўта, устаноўленыя паляпшэнні, засцерагальнікі) — 40% цаны пакупкі.'],
+dist:'раён',prot:'абарона',owner:'толькі ўладальнік',whole:'уся лакацыя',car:'аўта',leg:'легендарная',foot:'Фанацкі сайт каманды Aventus, не звязаны з Kefir. Лічбы з фанацкіх крыніц (robrun.info, robrun-wiki.com, robruncalc.com), снежань 2026 — могуць мяняцца з патчамі. ROB RUN © Kefir.'},
+it:{bm:'mercato nero',unl:'Sbloccate',spentS:'Speso',lgL:'bloccata',lgA:'ricercabile',lgO:'ricercata',vTree:'Albero',vList:'Lista',tHint:'Tocca una fornitura: si segna lei e tutto quello che serve prima. Tocca di nuovo: si toglie lei e tutto quello che viene dopo. Trascina e ingrandisci l’albero.',title:'Calcolatore della condanna',sub:'Quanti anni prende il personaggio dopo un raid federale. Segna le ricerche di Lenny, i beni della base, piante, carichi e soldi: vedrai la sentenza.',yrs:'anni',debt:'Debito di Lenny pagato: $1.000.000 puliti (+10 anni oltre il limite)',counted:'Conteggiato',next:'Al prossimo anno',cap:'Al limite di 40 anni',capHit:'Limite dello stato raggiunto',tabs:{lenny:'Ricerche di Lenny',base:'Beni della base',loot:'Soldi, piante, carichi',table:'Sblocchi per anni',rules:'Regole'},
+br:{doc:'Documenti',veh:'Veicoli',con:'Costruzioni',fur:'Arredo',wpn:'Armi',prod:'Produzione',eq:'Equipaggiamento',gad:'Gadget'},pc:{house:'Casa',fence:'Recinzione',bld:'Edifici',doc:'Documenti',fur:'Arredo',upg:'Potenziamenti',veh:'Veicoli',tun:'Tuning',sec:'Sicurezza'},
+all:'Tutti',markAll:'Segna tutti',clear:'Svuota',done:'segnati',res:'ricerca',spent:'Speso in ricerche',tier:'Livello',start:'base',jailN:'si sblocca a {n} anni',free:'gratis',
+baseNote:'I beni acquistati contano il 40% del prezzo d’acquisto. Il gioco non pubblica ufficialmente questa quota: l’hanno ricavata i giocatori dalle sentenze.',lootNote:'Soldi, piante e carichi contano per intero.',cash:'Soldi sequestrati ($)',
+tblNote:'Alcune forniture di Lenny si sbloccano solo dopo un certo numero di anni di prigione (somma di tutte le condanne del personaggio). Indica quanti anni hai già scontato.',served:'Anni scontati',th:['Fornitura','Ramo','Anni richiesti'],
+rules:['Ogni $500.000 pieni conteggiati = 1 anno. Il resto sotto $500.000 non conta.','Massimo 40 anni per stato, cioè $20.000.000 conteggiati.','Debito di Lenny: pagando $1.000.000 in soldi puliti ottieni una volta +10 anni oltre il limite. Con soldi sequestrati solo 2 anni.','Al giorno al massimo 40 anni (esclusi i bonus), in tutta la vita del personaggio fino a 1.200 anni.','Ricerche, soldi, piante e carichi al 100%. Beni (immobili, terreni, veicoli, potenziamenti installati, fusibili) al 40% del prezzo.'],
+dist:'distretto',prot:'protezione',owner:'solo proprietario',whole:'tutta la zona',car:'auto',leg:'leggendaria',foot:'Sito fan del team Aventus, non affiliato a Kefir. Numeri da fonti dei fan (robrun.info, robrun-wiki.com, robruncalc.com), dicembre 2026: possono cambiare con le patch. ROB RUN © Kefir.'},
+en:{bm:'black market',unl:'Unlocked',spentS:'Spent',lgL:'locked',lgA:'can research',lgO:'researched',vTree:'Tree',vList:'List',tHint:'Tap a shipment to mark it and everything needed before it. Tap again to unmark it and everything after it. Drag and zoom the tree.',title:'Sentence calculator',sub:'How many years your character gets after a federal raid. Mark Lenny’s research, your base property, bushes, cargo and cash to see the sentence.',yrs:'years',debt:'Lenny’s $1,000,000 debt paid in clean money (+10 years above the cap)',counted:'Counted',next:'To next year',cap:'To the 40-year cap',capHit:'State cap reached',tabs:{lenny:'Lenny’s research',base:'Base property',loot:'Cash, bushes, cargo',table:'Unlocks by years',rules:'Rules'},
+br:{doc:'Documents',veh:'Vehicles',con:'Construction',fur:'Furniture',wpn:'Weapons',prod:'Production',eq:'Equipment',gad:'Gadgets'},pc:{house:'House',fence:'Fence',bld:'Buildings',doc:'Documents',fur:'Furniture',upg:'Upgrades',veh:'Vehicles',tun:'Tuning',sec:'Security'},
+all:'All',markAll:'Mark all',clear:'Clear',done:'marked',res:'research',spent:'Spent on research',tier:'Tier',start:'start',jailN:'unlocks at {n} yrs',free:'free',
+baseNote:'Bought property counts at 40% of its purchase price. The game doesn’t publish this share; players worked it out from sentences.',lootNote:'Cash, bushes and cargo count in full.',cash:'Cash that gets seized ($)',
+tblNote:'Some of Lenny’s shipments only unlock after a number of years behind bars (total across all of the character’s sentences). Enter how many years you’ve served.',served:'Years served',th:['Shipment','Branch','Years needed'],
+rules:['Every full $500,000 counted = 1 year. Anything under $500,000 left over is ignored.','Max 40 years per state, i.e. $20,000,000 counted.','Lenny’s debt: paying $1,000,000 in clean money gives a one-time +10 years above the cap. Seized money gives only 2 years.','At most 40 years per day (bonus years excluded), and up to 1,200 years over the character’s life.','Research, cash, bushes and cargo count 100%. Property (real estate, land, vehicles, installed upgrades, fuses) counts 40% of the purchase price.'],
+dist:'district',prot:'protection',owner:'owner only',whole:'whole location',car:'car',leg:'Legendary',foot:'Fan site for team Aventus, not affiliated with Kefir. Figures from fan sources (robrun.info, robrun-wiki.com, robruncalc.com), December 2026 — may change with patches. ROB RUN © Kefir.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc,CD=window.AV_CAT;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let st={r:{},p:{},l:{},cash:0,debt:false,served:0};try{Object.assign(st,JSON.parse(get('rr-jail')||'{}'))}catch(e){}
+const save=()=>put('rr-jail',JSON.stringify(st));
+let tx=L[CM.lang],tab='lenny',br='all',pc='all';
+const LC={ru:'ru-RU',uk:'uk-UA',be:'be-BY',it:'it-IT',en:'en-US'};
+const money=v=>'$'+Math.round(v).toLocaleString(LC[CM.lang]||'en-US');
+const ROM=['','I','II','III'];
+/* іконки та російські назви з каталогу */
+const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+const CI={};if(CD)CD.list.forEach((a,i)=>{const k=norm(a[4]);if(!CI[k])CI[k]=a});
+const cat=name=>{const k=norm(name);return CI[k]||null};
+const ico=name=>{const a=cat(name);if(!a)return `<span class="ico no">?</span>`;const[C,R]=CD.sp[a[1]],x=a[7],y=a[8];return `<span class="ico" style="background-image:url(img/cat/${a[1]}.webp);background-size:${C*100}% ${R*100}%;background-position:${C>1?x/(C-1)*100:0}% ${R>1?y/(R-1)*100:0}%"></span>`};
+function label(name){
+  const a=cat(name);const base=name.replace(/\s*\(.*\)$/,'');
+  let nm=(a&&['ru','uk','be'].includes(CM.lang))?a[3]:base;
+  const m=name.match(/\((.*)\)$/);let ex='';
+  if(m){const p=m[1];let r;
+    if(r=p.match(/^(\d) of (\d)$/))ex=`${r[1]}/${r[2]}`;
+    else if(r=p.match(/^district (\d)$/))ex=`${tx.dist} ${r[1]}`;
+    else if(r=p.match(/^protection (\d)$/))ex=`${tx.prot} ${r[1]}`;
+    else if(p==='owner only')ex=tx.owner;else if(p==='whole location')ex=tx.whole;else if(p==='car')ex=tx.car;else if(p==='Legendary')ex=tx.leg;else ex=p}
+  return esc(nm)+(ex?` <em>${esc(ex)}</em>`:'');
+}
+const sumR=()=>RS.reduce((s,r,i)=>s+(st.r[i]?r[3]:0),0);
+const sumP=()=>PR.reduce((s,r,i)=>s+(st.p[i]||0)*r[3],0);
+const sumL=()=>LT.reduce((s,r,i)=>s+(st.l[i]||0)*r[3],0);
+function verdict(){
+  const counted=sumR()+sumL()+(+st.cash||0)+sumP()*SHARE;
+  const base=Math.min(CAP,Math.floor(counted/YEAR)),yrs=base+(st.debt?DEBT:0);
+  const capHit=base>=CAP;
+  $('yrs').className='yrs'+(capHit?' cap':'');
+  $('yrs').innerHTML=`${yrs}<small>${esc(tx.yrs)}</small>`;
+  $('vs').innerHTML=`<span>${esc(tx.counted)}: <b>${money(counted)}</b></span>`+(capHit?`<span><b>${esc(tx.capHit)}</b></span>`:`<span>${esc(tx.next)}: <b>${money(YEAR-counted%YEAR)}</b></span><span>${esc(tx.cap)}: <b>${money(CAP*YEAR-counted)}</b></span>`);
+  $('barI').style.width=Math.min(100,counted/(CAP*YEAR)*100)+'%';
+  $('debt').checked=!!st.debt;
+}
+function drawTabs(){
+  const n={lenny:Object.keys(st.r).length,base:Object.values(st.p).reduce((a,b)=>a+b,0),loot:Object.values(st.l).reduce((a,b)=>a+b,0)+(+st.cash>0?1:0)};
+  $('tabs').innerHTML=['lenny','base','loot','table','rules'].map(k=>`<button class="tb" role="tab" data-t="${k}" aria-selected="${tab===k}"><span>${esc(tx.tabs[k])}${n[k]?`<small>${n[k]}</small>`:''}</span></button>`).join('');
+  ['lenny','base','loot','table','rules'].forEach(k=>$('p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',tab!==k));
+}
+function drawLenny(){
+  const cnt=b=>RS.filter(r=>b==='all'||r[1]===b).length,on=b=>RS.filter((r,i)=>(b==='all'||r[1]===b)&&st.r[i]).length;
+  const vt=`<div class="view"><button data-v="tree" aria-pressed="${view==='tree'}">${esc(tx.vTree)}</button><button data-v="list" aria-pressed="${view==='list'}">${esc(tx.vList)}</button></div>`;
+  if(view==='tree'){$('pLenny').innerHTML=vt+`<div class="tools"><button class="btn r" id="tClr">${esc(tx.clear)}</button><span>${esc(tx.spent)}: <b style="color:#fff">${money(sumR())}</b> · ${on('all')}/${RS.length} ${esc(tx.done)}</span></div><div class="tree" id="tree"><div class="zc"><button id="zIn" aria-label="+">+</button><button id="zOut" aria-label="−">−</button><button id="zFit" aria-label="fit">⤢</button></div><div class="stg"></div><div class="tip"></div></div><div class="leg"><span><i></i>${esc(tx.lgL)}</span><span><i class="a"></i>${esc(tx.lgA)}</span><span><i class="o"></i>${esc(tx.lgO)}</span></div><p class="hint">${esc(tx.tHint)}</p>`;drawTree();if(!fitted){fitted=true;requestAnimationFrame(fit)}else applyZ();return}
+  let h=vt+`<div class="sub">${['all',...BR].map(b=>`<button class="chip" data-b="${b}" aria-pressed="${br===b}">${esc(b==='all'?tx.all:tx.br[b])}<small>${on(b)}/${cnt(b)}</small></button>`).join('')}</div>`;
+  h+=`<div class="tools"><button class="btn" id="rAll">${esc(tx.markAll)}</button><button class="btn r" id="rClr">${esc(tx.clear)}</button><span>${esc(tx.spent)}: <b style="color:#fff">${money(sumR())}</b> · ${on('all')}/${RS.length} ${esc(tx.done)}</span></div><div class="lst">`;
+  h+=RS.map((r,i)=>[r,i]).filter(([r])=>br==='all'||r[1]===br).map(([r,i])=>`<div class="it${st.r[i]?' on':''}" data-r="${i}" role="checkbox" aria-checked="${!!st.r[i]}" tabindex="0">${ico(r[0])}<div><div class="nm">${label(r[0])}</div><div class="mt"><span>${r[3]?money(r[3]):esc(tx.free)}</span><span class="tier">${r[2]?tx.tier+' '+ROM[r[2]]:esc(tx.start)}</span>${r[4]?`<span class="jy">${esc(tx.jailN.replace('{n}',r[4]))}</span>`:''}${br==='all'?`<span>${esc(tx.br[r[1]])}</span>`:''}</div></div><span class="ck">${st.r[i]?'✓':''}</span></div>`).join('');
+  $('pLenny').innerHTML=h+'</div>';
+}
+
+/* дерево Ленні */
+const IDX={};RS.forEach((r,i)=>IDX[r[0]]=i);
+const PI=RS.map(r=>PAR[r[0]]!=null?IDX[PAR[r[0]]]:-1);
+const KIDS=RS.map(()=>[]);PI.forEach((p,i)=>{if(p>=0)KIDS[p].push(i)});
+const TOP=['doc','con','fur','prod','gad'],BOT=['veh','wpn','eq'];
+const SX=60,SY=66,HUB=92,GAP=1.6;
+const POS={},HUBS={};
+(function layout(){
+  const row=(list,dir)=>{let x=0;list.forEach(b=>{const roots=RS.map((r,i)=>i).filter(i=>RS[i][1]===b&&PI[i]<0);const start=x;
+      const place=(i,d)=>{let px;if(!KIDS[i].length){px=x;x+=1}else{const xs=KIDS[i].map(k=>place(k,d+1));px=(xs[0]+xs[xs.length-1])/2}POS[i]={x:px,y:dir*(HUB+d*SY)};return px};
+      const xs=roots.map(i=>place(i,1));HUBS[b]={x:(start+x-1)/2,y:dir*HUB*0.42,dir};x+=GAP});return x};
+  const wt=row(TOP,-1),wb=row(BOT,1);
+  const off=Math.max(wt,wb);const sh={};
+  // вирівнюємо обидва ряди по центру
+  [[TOP,(off-wt)/2],[BOT,(off-wb)/2]].forEach(([L,o])=>L.forEach(b=>{HUBS[b].x+=o;RS.forEach((r,i)=>{if(r[1]===b)POS[i].x+=o})}));
+})();
+const LX0=-2.6;
+let ys=Object.values(POS).map(p=>p.y),minY=Math.min(...ys)-40,maxY=Math.max(...ys)+40;
+const W=(Math.max(...Object.values(POS).map(p=>p.x))+7)*SX,H=maxY-minY;
+const px=p=>(p.x+5.5)*SX,py=p=>p.y-minY,LX=px({x:LX0});
+const ancestors=i=>{const a=[];while(i>=0){a.push(i);i=PI[i]}return a};
+const descend=i=>{const a=[i];KIDS[i].forEach(k=>a.push(...descend(k)));return a};
+let view=get('rr-jail-view')||'tree',Z={s:1,x:0,y:0},fitted=false,tipI=null;
+const HIMG={doc:'Settlement Title',con:'Small House',fur:'Large Safe',prod:'Grow Room',gad:'Code Tablet',veh:'Longhorn Wild',wpn:'STAR-H Mk3',eq:'Heavy Body Armor'};
+const short=v=>v>=1e6?'$'+(v/1e6).toFixed(v%1e6?1:0)+'M':v>=1e3?'$'+Math.round(v/1e3)+'k':v?'$'+v:tx.free;
+function treeHTML(){
+  let p='';RS.forEach((r,i)=>{const q=PI[i];const a=POS[i];const b=q>=0?POS[q]:HUBS[r[1]];
+    const x1=px(a),y1=py(a),x2=px(b),y2=py(b),my=(y1+y2)/2;p+=`<path class="${st.r[i]?'on':''}" d="M${x1} ${y1}V${my}H${x2}V${y2}"/>`});
+  let h;
+  h=`<svg width="${W}" height="${H}"><line class="spine" x1="0" y1="${py({y:0})}" x2="${W}" y2="${py({y:0})}"/>${p}</svg>`;
+  [...TOP,...BOT].forEach(b=>{const n=RS.filter(r=>r[1]===b).length,o=RS.filter((r,i)=>r[1]===b&&st.r[i]).length;const hb=HUBS[b];
+    h+=`<div class="hub${o===n?' full':''}" style="left:${px(hb)}px;top:${py(hb)}px"><span class="ph">${ico(HIMG[b])}<span class="cnt">${o}/${n}</span></span><span class="lbp">${esc(tx.br[b])}</span></div>`});
+  const on=Object.keys(st.r).length;
+  h+=`<div class="lenny" style="left:${LX}px;top:${py({y:0})}px"><div class="ph"><svg viewBox="0 0 70 84" aria-hidden="true"><circle cx="35" cy="30" r="16" fill="#5a4a40"/><path d="M8 84c2-20 13-30 27-30s25 10 27 30z" fill="#4a3c34"/><rect x="21" y="25" width="28" height="7" rx="2" fill="#1d1714"/></svg></div><h3>Lenny</h3><div class="who">${esc(tx.bm)}</div><div class="kv"><span>${esc(tx.unl)}</span><b>${on} / ${RS.length}</b></div><div class="mtr"><i style="width:${on/RS.length*100}%"></i></div><div class="kv"><span>${esc(tx.spentS)}</span><b>${short(sumR())}</b></div></div>`;
+  RS.forEach((r,i)=>{const a=POS[i],on=!!st.r[i],av=!on&&(PI[i]<0||st.r[PI[i]]);
+    h+=`<button class="nd${on?' on':av?' av':''}" data-n="${i}" style="left:${px(a)}px;top:${py(a)}px" aria-pressed="${on}" aria-label="${esc(r[0])}">${ico(r[0])}${r[2]?`<b>${ROM[r[2]]}</b>`:''}${r[4]?`<i class="lk">${r[4]}</i>`:''}</button>`});
+  return h;
+}
+function tipText(i){const r=RS[i];return `<b>${label(r[0])}</b> · ${r[3]?money(r[3]):esc(tx.free)} · ${r[2]?tx.tier+' '+ROM[r[2]]:esc(tx.start)}${r[4]?` · <span class="jy">${esc(tx.jailN.replace('{n}',r[4]))}</span>`:''}${PI[i]>=0?` · ← ${label(RS[PI[i]][0])}`:''}`}
+function applyZ(){const g=document.querySelector('.stg');if(g)g.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+function fit(){const t=document.querySelector('.tree');if(!t)return;const w=t.clientWidth,h=t.clientHeight;Z.s=Math.min(1.4,Math.max(.25,Math.min(w/W,h/H)));if(w<700)Z.s=Math.max(Z.s,.55);Z.x=(w-W*Z.s)/2;Z.y=(h-H*Z.s)/2;applyZ()}
+function drawTree(){const g=document.querySelector('.stg');if(!g)return;g.innerHTML=treeHTML();g.style.width=W+'px';g.style.height=H+'px';applyZ();const t=document.querySelector('.tip');if(t)t.innerHTML=tipI!=null?tipText(tipI):''}
+const qtyRow=(arr,key,i)=>{const r=arr[i],q=st[key][i]||0;return `<div class="it q${q?' on':''}">${ico(r[0])}<div><div class="nm">${label(r[0])}${r[2]?` <em>${ROM[r[2]]}</em>`:''}</div><div class="mt"><span>${money(r[3])}</span>${q?`<span class="jy">= ${money(q*r[3]*(key==='p'?SHARE:1))}</span>`:''}</div></div><span class="qty"><button data-k="${key}" data-i="${i}" data-d="-1" aria-label="−">−</button><input inputmode="numeric" data-k="${key}" data-i="${i}" value="${q}" aria-label="${esc(r[0])}"><button data-k="${key}" data-i="${i}" data-d="1" aria-label="+">+</button></span></div>`};
+function drawBase(){
+  let h=`<p class="note">${esc(tx.baseNote)}</p><div class="sub">${['all',...PC].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${pc===c}">${esc(c==='all'?tx.all:tx.pc[c])}</button>`).join('')}</div><div class="tools"><button class="btn r" id="pClr">${esc(tx.clear)}</button><span>${money(sumP())} × 40% = <b style="color:#fff">${money(sumP()*SHARE)}</b></span></div><div class="lst">`;
+  h+=PR.map((r,i)=>i).filter(i=>pc==='all'||PR[i][1]===pc).map(i=>qtyRow(PR,'p',i)).join('');
+  $('pBase').innerHTML=h+'</div>';
+}
+function drawLoot(){
+  let h=`<p class="note">${esc(tx.lootNote)}</p><div class="money"><label for="cash">${esc(tx.cash)}</label><input id="cash" inputmode="numeric" value="${+st.cash||''}" placeholder="0"></div>`;
+  h+=`<div class="tools"><button class="btn r" id="lClr">${esc(tx.clear)}</button><span><b style="color:#fff">${money(sumL()+(+st.cash||0))}</b></span></div>`;
+  h+=`<h2 class="h">${esc(CM.lang==='en'?'Bushes':CM.lang==='it'?'Piante':CM.lang==='be'?'Кусты':CM.lang==='ru'?'Кусты':'Кущі')}</h2><div class="lst">${LT.map((r,i)=>i).filter(i=>LT[i][1]==='bush').map(i=>qtyRow(LT,'l',i)).join('')}</div>`;
+  h+=`<h2 class="h">${esc(CM.lang==='en'?'Cargo':CM.lang==='it'?'Carichi':CM.lang==='uk'?'Вантажі':'Грузы')}</h2><div class="lst">${LT.map((r,i)=>i).filter(i=>LT[i][1]==='cargo').map(i=>qtyRow(LT,'l',i)).join('')}</div>`;
+  $('pLoot').innerHTML=h;
+}
+function drawTable(){
+  const rows=RS.filter(r=>r[4]).sort((a,b)=>a[4]-b[4]);
+  $('pTable').innerHTML=`<p class="note">${esc(tx.tblNote)}</p><div class="sv"><label for="served">${esc(tx.served)}</label><input id="served" inputmode="numeric" value="${+st.served||''}" placeholder="0"></div><table class="tbl"><thead><tr><th>${esc(tx.th[0])}</th><th>${esc(tx.th[1])}</th><th class="n">${esc(tx.th[2])}</th></tr></thead><tbody>${rows.map(r=>`<tr class="${(+st.served||0)>=r[4]?'ok':''}"><td>${label(r[0])}</td><td>${esc(tx.br[r[1]])}</td><td class="n">${r[4].toLocaleString(LC[CM.lang])}</td></tr>`).join('')}</tbody></table>`;
+}
+function drawRules(){$('pRules').innerHTML=tx.rules.map(r=>`<p class="note">${esc(r)}</p>`).join('')}
+function drawAll(){verdict();drawTabs();drawLenny();drawBase();drawLoot();drawTable();drawRules()}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  drawAll();
+}
+const ch=()=>{save();verdict();drawTabs()};
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;drawTabs()});
+$('debt').addEventListener('change',e=>{st.debt=e.target.checked;ch()});
+const toggle=el=>{const i=+el.dataset.r;if(st.r[i])delete st.r[i];else st.r[i]=1;ch();drawLenny()};
+
+$('pLenny').addEventListener('click',e=>{
+  const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;put('rr-jail-view',view);fitted=false;drawLenny();return}
+  if(e.target.id==='tClr'){st.r={};ch();drawTree();drawLenny();return}
+  if(e.target.closest('#zIn')){zoomAt(1.25);return}if(e.target.closest('#zOut')){zoomAt(.8);return}if(e.target.closest('#zFit')){fit();return}
+  const n=e.target.closest('.nd');if(!n||moved)return;const i=+n.dataset.n;
+  if(st.r[i])descend(i).forEach(k=>delete st.r[k]);else ancestors(i).forEach(k=>st.r[k]=1);
+  tipI=i;ch();drawLenny()},true);
+function zoomAt(f,cx,cy){const t=document.querySelector('.tree');if(!t)return;if(cx==null){cx=t.clientWidth/2;cy=t.clientHeight/2}const ns=Math.min(2.5,Math.max(.2,Z.s*f));Z.x=cx-(cx-Z.x)*ns/Z.s;Z.y=cy-(cy-Z.y)*ns/Z.s;Z.s=ns;applyZ()}
+let ptr=new Map(),moved=false,last=null,pinch=null;
+$('pLenny').addEventListener('pointerdown',e=>{const t=e.target.closest('.tree');if(!t||e.target.closest('.zc'))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;last={x:e.clientX,y:e.clientY};if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+window.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const t=document.querySelector('.tree');ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=t.getBoundingClientRect();zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;moved=true;return}
+  const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>3||moved){moved=true;t.classList.add('drag');Z.x+=dx;Z.y+=dy;last={x:e.clientX,y:e.clientY};applyZ()}});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){const t=document.querySelector('.tree');if(t)t.classList.remove('drag');setTimeout(()=>moved=false,0)}};
+window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+$('pLenny').addEventListener('wheel',e=>{const t=e.target.closest('.tree');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:.87,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('pLenny').addEventListener('mouseover',e=>{const n=e.target.closest('.nd');if(!n)return;const t=document.querySelector('.tip');if(t)t.innerHTML=tipText(+n.dataset.n)});
+$('pLenny').addEventListener('click',e=>{
+  const c=e.target.closest('[data-b]');if(c){br=c.dataset.b;drawLenny();return}
+  if(e.target.id==='rAll'){RS.forEach((r,i)=>{if(br==='all'||r[1]===br)st.r[i]=1});ch();drawLenny();return}
+  if(e.target.id==='rClr'){RS.forEach((r,i)=>{if(br==='all'||r[1]===br)delete st.r[i]});ch();drawLenny();return}
+  const it=e.target.closest('[data-r]');if(it)toggle(it)});
+$('pLenny').addEventListener('keydown',e=>{const it=e.target.closest('[data-r]');if(it&&(e.key===' '||e.key==='Enter')){e.preventDefault();toggle(it)}});
+function qtyHandlers(id,redraw){
+  $(id).addEventListener('click',e=>{
+    const c=e.target.closest('[data-c]');if(c){pc=c.dataset.c;drawBase();return}
+    if(e.target.id==='pClr'){st.p={};ch();drawBase();return}
+    if(e.target.id==='lClr'){st.l={};st.cash=0;ch();drawLoot();return}
+    const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.k,i=b.dataset.i,v=Math.max(0,(st[k][i]||0)+ +b.dataset.d);
+    if(v)st[k][i]=v;else delete st[k][i];ch();redraw()});
+  $(id).addEventListener('change',e=>{const t=e.target;
+    if(t.id==='cash'){st.cash=Math.max(0,parseInt(String(t.value).replace(/\D/g,''))||0);ch();redraw();return}
+    if(!t.dataset.k)return;const v=Math.max(0,Math.min(999,parseInt(t.value)||0));if(v)st[t.dataset.k][t.dataset.i]=v;else delete st[t.dataset.k][t.dataset.i];ch();redraw()});
+}
+qtyHandlers('pBase',drawBase);qtyHandlers('pLoot',drawLoot);
+$('pTable').addEventListener('input',e=>{if(e.target.id!=='served')return;st.served=Math.max(0,parseInt(e.target.value)||0);save();const v=st.served;const rows=RS.filter(r=>r[4]).sort((a,b)=>a[4]-b[4]);document.querySelectorAll('#pTable tbody tr').forEach((tr,i)=>tr.classList.toggle('ok',v>=rows[i][4]))});
+CM.on('lang',apply);
+apply();
+}
+</script>
+</body>
+</html>
