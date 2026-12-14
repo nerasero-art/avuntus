@@ -2,11 +2,11 @@
    Команда работает через Firebase (config.js). Без него всё хранится в браузере. */
 (function(){
 const C={
-be:{jail:'Тэрмін',all:'Прадметы',items:'Ключы',noto:'Вядомасць',about:'Пра сайт',col:'Калекцыі',farm:'Ферма',map:'Мапа',team:'Каманда',wipeIn:'Вайп праз',wipeNo:'Вайп: пазначце сервер',wipeDone:'Вайп прайшоў',solo:'Без каманды',d:'д',h:'г',m:'хв'},
-ru:{jail:'Срок',all:'Предметы',items:'Ключи',noto:'Известность',about:'О сайте',col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
-uk:{jail:'Термін',all:'Предмети',items:'Ключі',noto:'Відомість',about:'Про сайт',col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
-it:{jail:'Condanna',all:'Oggetti',items:'Chiavi',noto:'Notorietà',about:'Info',col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
-en:{jail:'Sentence',all:'Items',items:'Keys',noto:'Notoriety',about:'About',col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
+be:{aoM:'Рынак',aoB:'Білды',jail:'Тэрмін',all:'Прадметы',items:'Ключы',noto:'Вядомасць',about:'Пра сайт',col:'Калекцыі',farm:'Ферма',map:'Мапа',team:'Каманда',wipeIn:'Вайп праз',wipeNo:'Вайп: пазначце сервер',wipeDone:'Вайп прайшоў',solo:'Без каманды',d:'д',h:'г',m:'хв'},
+ru:{aoM:'Рынок',aoB:'Билды',jail:'Срок',all:'Предметы',items:'Ключи',noto:'Известность',about:'О сайте',col:'Коллекции',farm:'Ферма',map:'Карта',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: укажите сервер',wipeDone:'Вайп прошёл',solo:'Без команды',d:'д',h:'ч',m:'мин'},
+uk:{aoM:'Ринок',aoB:'Білди',jail:'Термін',all:'Предмети',items:'Ключі',noto:'Відомість',about:'Про сайт',col:'Колекції',farm:'Ферма',map:'Мапа',team:'Команда',wipeIn:'Вайп через',wipeNo:'Вайп: вкажіть сервер',wipeDone:'Вайп минув',solo:'Без команди',d:'д',h:'год',m:'хв'},
+it:{aoM:'Mercato',aoB:'Build',jail:'Condanna',all:'Oggetti',items:'Chiavi',noto:'Notorietà',about:'Info',col:'Collezioni',farm:'Fattoria',map:'Mappa',team:'Team',wipeIn:'Wipe tra',wipeNo:'Wipe: indica il server',wipeDone:'Wipe avvenuto',solo:'Senza team',d:'g',h:'h',m:'min'},
+en:{aoM:'Market',aoB:'Builds',jail:'Sentence',all:'Items',items:'Keys',noto:'Notoriety',about:'About',col:'Collections',farm:'Farm',map:'Map',team:'Team',wipeIn:'Wipe in',wipeNo:'Wipe: set your server',wipeDone:'Wipe happened',solo:'No team',d:'d',h:'h',m:'min'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,6 +47,8 @@ function drawNav(){
   const at=wipe.at(),left=at?(at-Date.now())/1000:null;
   const wtxt=at==null?t.wipeNo:left<=0?t.wipeDone:`${t.wipeIn} <b>${fmtLeft(left)}</b>`;
   const tm=team.room?esc(team.room.name||team.room.code):t.solo;
+  if(document.body.dataset.game==='albion'){const tm=team.room?esc(team.room.name||team.room.code):t.solo;
+    nav.innerHTML=[['aoM','albion-market.html'],['aoB','albion-builds.html'],['team','team.html'],['about','about.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+`<a class="chip${team.room?' on':''}" href="team.html"><i></i>${tm}</a>`;return}
   nav.innerHTML=[['col','collections.html'],['all','catalog.html'],['items','items.html'],['farm','farm.html'],['map','map.html'],['noto','notoriety.html'],['jail','jail.html'],['team','team.html'],['about','about.html']].map(([k,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${t[k]}</a>`).join('')+
    `<a class="chip${left!=null&&left<86400?' warn':''}" href="team.html#wipe">${wtxt}</a><a class="chip${team.room?' on':''}" href="team.html"><i></i>${tm}</a>`;
 }
@@ -125,6 +127,7 @@ Object.assign(team,{
   setTick(key,on){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).update(FP('ticks',key),on?team.user.uid:DEL()).catch(e=>console.error(e))},
   clearTicks(){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).update({ticks:{}})},
   setFarm(id,obj){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).update(FP('farms',id),obj?JSON.stringify(obj):DEL()).catch(e=>console.error(e))},
+  setBuild(id,obj){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).update(FP('builds',id),obj?JSON.stringify(obj):DEL()).catch(e=>console.error(e))},
   setWipe(w){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).update({wipe:w||null}).catch(e=>console.error(e))},
   onPins(cb){pinCbs.push(cb)},
   addPin(p){if(!team.room)return;team._db.collection('rooms').doc(team.room.code).collection('pins').add(Object.assign({},p,{by:team.user.uid,at:Date.now()}))},

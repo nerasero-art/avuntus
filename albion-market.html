@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ринок Albion — Aventus</title>
+<meta name="claude:search" content="Ціни ринку Albion Online по містах з іконками предметів: пошук, тир, зачарування, якість, перепродаж з податком та історія цін.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<script src="albion.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Albion Online — розділ сайту команди Aventus. Дані: Albion Online Data Project, іконки: Render API Sandbox Interactive. */
+:root{color-scheme:dark;--bg:#101215;--card:#181b20;--ink:#eef0f3;--mute:#9aa1ac;--line:#262b33;--red:#e0242f;--u:#5fd93a;--e:#d44fe8;--l:#f2c200;--x:#e23b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="aoM" data-game="albion">
+
+<style>
+.top{background:#14161a;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:#1e2127;border-radius:22px;padding:3px}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:19px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:#e9c46a;color:#1a1410}
+.prem{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}
+.prem input{width:20px;height:20px;accent-color:#e9c46a}
+#q{width:100%;min-height:52px;padding:0 16px;font-size:17px;border:1px solid var(--line);background:#0c0e11;border-radius:4px;color:inherit;font-family:inherit}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px;padding-bottom:2px}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#14161a;cursor:pointer;font-size:14px}
+.cats button[aria-pressed=true]{background:#eef0f3;color:#14161a;border-color:#eef0f3}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-bottom:18px}
+.ri{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;min-height:56px}
+.ri:hover{border-color:#e9c46a}
+.ri img{width:44px;height:44px;flex:none}
+.ri span{font-weight:500;line-height:1.2}.ri small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.msg2{padding:16px;background:var(--card);border-left:4px solid #e9c46a;margin:0 0 14px;color:#d4d8df}
+.msg2.err{border-left-color:var(--red)}
+.ip{background:#14161a;border:1px solid var(--line);border-top:4px solid #e9c46a;padding:16px;margin-bottom:18px}
+.ih{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.ih img{width:96px;height:96px}
+.ih h2{font-size:clamp(20px,3vw,28px)}
+.ih code{color:var(--mute);font-size:12px}
+.star{width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:#1e2127;font-size:22px;cursor:pointer;color:#8a929e}
+.star[aria-pressed=true]{color:#e9c46a;border-color:#e9c46a}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0 6px;align-items:center}
+.opts label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pills button{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);background:#1e2127;cursor:pointer;font-weight:700;border-radius:6px}
+.pills button[aria-pressed=true]{background:#e9c46a;color:#1a1410;border-color:#e9c46a}
+.pills button.e1[aria-pressed=true]{background:#2fae5f;border-color:#2fae5f;color:#fff}.pills button.e2[aria-pressed=true]{background:#2d7fe0;border-color:#2d7fe0;color:#fff}.pills button.e3[aria-pressed=true]{background:#a35be0;border-color:#a35be0;color:#fff}.pills button.e4[aria-pressed=true]{background:#e0b62d;border-color:#e0b62d;color:#1a1410}
+select.qs{min-height:40px;padding:0 10px;border:1px solid var(--line);background:#1e2127;color:inherit;font:inherit;border-radius:6px}
+.tw{overflow-x:auto;margin-top:10px}
+.pt{width:100%;border-collapse:collapse;font-size:15px;min-width:460px}
+.pt th,.pt td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.pt th{font-size:12px;color:var(--mute);font-weight:500}
+.pt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt td.n small{display:block;font-size:11px;color:var(--mute)}
+.pt td.n small.old{color:#c98a3a}
+.pt tr.bm td{color:#c9b3ff}
+.best{color:#7ee08a;font-weight:700}.top2{color:#e9c46a;font-weight:700}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:14px}
+.fc{background:var(--card);border:1px solid var(--line);padding:12px}
+.fc h3{font-size:15px;margin-bottom:6px}.fc p{margin:2px 0;font-size:14px;color:#c9ced6}.fc b.v{font:22px "Russo One",sans-serif;display:block;margin-top:4px}
+.fc b.v.neg{color:#ff8a8a}.fc b.v.pos{color:#7ee08a}
+.hist{margin-top:16px}
+.hist svg{width:100%;height:220px;display:block;background:#0f1114;border:1px solid var(--line)}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#14161a;cursor:pointer;font-size:13px}
+.lg button i{width:10px;height:10px;border-radius:50%}
+.lg button[aria-pressed=false]{opacity:.45}
+h2.h{font-size:clamp(18px,2.6vw,24px);margin:8px 0 10px}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.wl .ri b{margin-left:auto;font-variant-numeric:tabular-nums;color:#e9c46a;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+footer{color:var(--mute)}
+@media(max-width:600px){.ih{grid-template-columns:auto 1fr}.ih .star{grid-column:2;justify-self:start}.ih img{width:72px;height:72px}}
+</style>
+
+<main class="band"><div class="wrap">
+  <div class="bar2">
+    <div class="seg" id="srv"><button data-s="eu">Europe</button><button data-s="us">Americas</button><button data-s="asia">Asia</button></div>
+    <label class="prem"><input type="checkbox" id="prem"><span data-i="prem"></span></label>
+  </div>
+  <input id="q" type="search" autocomplete="off">
+  <div class="cats" id="cats"></div>
+  <div id="state"></div>
+  <div class="res" id="res"></div>
+  <section id="item"></section>
+  <section id="watch"></section>
+</div></main>
+
+<footer class="band"><div class="wrap" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const CATS=['weapon','off','head','armor','shoes','cape','bag','mount','food','potion','res','art','other'];
+const QN={1:'Normal',2:'Good',3:'Outstanding',4:'Excellent',5:'Masterpiece'};
+const CC={'Caerleon':'#e0242f','Bridgewatch':'#e9a23b','Fort Sterling':'#d9dde3','Lymhurst':'#5fd93a','Martlock':'#3b8fe9','Thetford':'#a35be0','Brecilien':'#3ad6c4','Black Market':'#777'};
+const L={
+uk:{title:'Ринок Albion',sub:'Ціни на ринку по всіх містах: знайдіть предмет, виберіть тир, зачарування та якість. Дані збирають гравці через клієнт Albion Data Project, тому ціна може бути кількагодинної давнини.',prem:'Преміум (податок 4% замість 8%)',q:'Пошук англійською або російською: broadsword, сумка, плащ…',c:{all:'Усе',weapon:'Зброя',off:'Друга рука',head:'Голова',armor:'Броня',shoes:'Взуття',cape:'Плащі',bag:'Сумки',mount:'Маунти',food:'Їжа',potion:'Зілля',res:'Ресурси',art:'Артефакти',other:'Інше'},
+loadItems:'Завантажую список предметів…',errItems:'Не вдалося завантажити список предметів. Перевірте інтернет і оновіть сторінку.',loading:'Завантажую ціни…',errP:'Сервер цін не відповідає. Спробуйте за хвилину.',none:'Нічого не знайдено',tier:'Тир',ench:'Зачарування',qual:'Якість',q5:['Звичайна','Хороша','Видатна','Відмінна','Шедевр'],
+city:'Місто',sell:'Продаж від',buy:'Купівля до',ago:'тому',h:'год',d:'дн',min:'хв',nodata:'немає даних',old:'давно',
+flipT:'Купити й перепродати',buyAt:'Купити в',sellAt:'Продати в',inst:'Одразу за заявкою',order:'Виставити лот',profit:'Прибуток з 1 шт.',taxN:'з податком {t}%',feeN:'+ збір за лот 2,5%',noFlip:'Недостатньо даних для розрахунку.',
+hist:'Середня ціна за 30 днів',noHist:'Історії цін ще немає.',star:'В обране',watch:'Обране',watchE:'Натисніть ☆ біля предмета, щоб додати його сюди.',cheap:'від',refresh:'Оновити',
+foot:'Фанатський сайт команди Aventus, не пов’язаний із Sandbox Interactive. Ціни — Albion Online Data Project (гравці самі надсилають дані), іконки — Render API Albion Online. Податки: 4% з преміумом, 8% без нього, збір за лот 2,5% — можуть змінитися з патчами.'},
+ru:{title:'Рынок Albion',sub:'Цены на рынке во всех городах: найдите предмет, выберите тир, зачарование и качество. Данные собирают игроки через клиент Albion Data Project, поэтому цена может быть давностью в несколько часов.',prem:'Премиум (налог 4% вместо 8%)',q:'Поиск на английском или русском: broadsword, сумка, плащ…',c:{all:'Всё',weapon:'Оружие',off:'Вторая рука',head:'Голова',armor:'Броня',shoes:'Обувь',cape:'Плащи',bag:'Сумки',mount:'Маунты',food:'Еда',potion:'Зелья',res:'Ресурсы',art:'Артефакты',other:'Прочее'},
+loadItems:'Загружаю список предметов…',errItems:'Не удалось загрузить список предметов. Проверьте интернет и обновите страницу.',loading:'Загружаю цены…',errP:'Сервер цен не отвечает. Попробуйте через минуту.',none:'Ничего не найдено',tier:'Тир',ench:'Зачарование',qual:'Качество',q5:['Обычное','Хорошее','Выдающееся','Отличное','Шедевр'],
+city:'Город',sell:'Продажа от',buy:'Покупка до',ago:'назад',h:'ч',d:'дн',min:'мин',nodata:'нет данных',old:'давно',
+flipT:'Купить и перепродать',buyAt:'Купить в',sellAt:'Продать в',inst:'Сразу по заявке',order:'Выставить лот',profit:'Прибыль с 1 шт.',taxN:'с налогом {t}%',feeN:'+ сбор за лот 2,5%',noFlip:'Недостаточно данных для расчёта.',
+hist:'Средняя цена за 30 дней',noHist:'Истории цен пока нет.',star:'В избранное',watch:'Избранное',watchE:'Нажмите ☆ у предмета, чтобы добавить его сюда.',cheap:'от',refresh:'Обновить',
+foot:'Фанатский сайт команды Aventus, не связан с Sandbox Interactive. Цены — Albion Online Data Project (игроки сами присылают данные), иконки — Render API Albion Online. Налоги: 4% с премиумом, 8% без него, сбор за лот 2,5% — могут измениться с патчами.'},
+be:{title:'Рынак Albion',sub:'Цэны на рынку ва ўсіх гарадах: знайдзіце прадмет, выберыце тыр, зачараванне і якасць. Даныя збіраюць гульцы праз кліент Albion Data Project, таму цана можа быць некалькігадзіннай даўнасці.',prem:'Прэміум (падатак 4% замест 8%)',q:'Пошук па-англійску або па-руску: broadsword, сумка, плащ…',c:{all:'Усё',weapon:'Зброя',off:'Другая рука',head:'Галава',armor:'Браня',shoes:'Абутак',cape:'Плашчы',bag:'Сумкі',mount:'Маўнты',food:'Ежа',potion:'Зеллі',res:'Рэсурсы',art:'Артэфакты',other:'Іншае'},
+loadItems:'Загружаю спіс прадметаў…',errItems:'Не ўдалося загрузіць спіс прадметаў. Праверце інтэрнэт і абнавіце старонку.',loading:'Загружаю цэны…',errP:'Сервер цэн не адказвае. Паспрабуйце праз хвіліну.',none:'Нічога не знойдзена',tier:'Тыр',ench:'Зачараванне',qual:'Якасць',q5:['Звычайная','Добрая','Выдатная','Цудоўная','Шэдэўр'],
+city:'Горад',sell:'Продаж ад',buy:'Купля да',ago:'таму',h:'г',d:'дз',min:'хв',nodata:'няма даных',old:'даўно',
+flipT:'Купіць і перапрадаць',buyAt:'Купіць у',sellAt:'Прадаць у',inst:'Адразу па заяўцы',order:'Выставіць лот',profit:'Прыбытак з 1 шт.',taxN:'з падаткам {t}%',feeN:'+ збор за лот 2,5%',noFlip:'Недастаткова даных для разліку.',
+hist:'Сярэдняя цана за 30 дзён',noHist:'Гісторыі цэн пакуль няма.',star:'У абранае',watch:'Абранае',watchE:'Націсніце ☆ каля прадмета, каб дадаць яго сюды.',cheap:'ад',refresh:'Абнавіць',
+foot:'Фанацкі сайт каманды Aventus, не звязаны з Sandbox Interactive. Цэны — Albion Online Data Project (гульцы самі дасылаюць даныя), іконкі — Render API Albion Online. Падаткі: 4% з прэміумам, 8% без яго, збор за лот 2,5% — могуць змяніцца з патчамі.'},
+it:{title:'Mercato Albion',sub:'Prezzi del mercato in tutte le città: cerca un oggetto, scegli tier, incantamento e qualità. I dati li inviano i giocatori tramite il client Albion Data Project, quindi un prezzo può avere qualche ora.',prem:'Premium (tassa 4% invece di 8%)',q:'Cerca in inglese o russo: broadsword, bag, cape…',c:{all:'Tutto',weapon:'Armi',off:'Mano secondaria',head:'Testa',armor:'Armatura',shoes:'Scarpe',cape:'Mantelli',bag:'Borse',mount:'Cavalcature',food:'Cibo',potion:'Pozioni',res:'Risorse',art:'Artefatti',other:'Altro'},
+loadItems:'Carico la lista degli oggetti…',errItems:'Impossibile caricare la lista degli oggetti. Controlla la connessione e ricarica la pagina.',loading:'Carico i prezzi…',errP:'Il server dei prezzi non risponde. Riprova tra un minuto.',none:'Nessun risultato',tier:'Tier',ench:'Incantamento',qual:'Qualità',q5:['Normale','Buona','Notevole','Eccellente','Capolavoro'],
+city:'Città',sell:'Vendita da',buy:'Acquisto fino a',ago:'fa',h:'h',d:'g',min:'min',nodata:'nessun dato',old:'vecchio',
+flipT:'Compra e rivendi',buyAt:'Compra a',sellAt:'Vendi a',inst:'Subito sulla richiesta',order:'Metti in vendita',profit:'Profitto per pezzo',taxN:'con tassa {t}%',feeN:'+ commissione 2,5%',noFlip:'Dati insufficienti per il calcolo.',
+hist:'Prezzo medio a 30 giorni',noHist:'Ancora nessuno storico prezzi.',star:'Ai preferiti',watch:'Preferiti',watchE:'Tocca ☆ vicino a un oggetto per aggiungerlo qui.',cheap:'da',refresh:'Aggiorna',
+foot:'Sito fan del team Aventus, non affiliato a Sandbox Interactive. Prezzi — Albion Online Data Project (inviati dai giocatori), icone — Render API di Albion Online. Tasse: 4% con premium, 8% senza, commissione 2,5%: possono cambiare con le patch.'},
+en:{title:'Albion market',sub:'Market prices in every city: find an item, pick tier, enchantment and quality. Players send this data through the Albion Data Project client, so a price can be a few hours old.',prem:'Premium (4% tax instead of 8%)',q:'Search in English or Russian: broadsword, bag, cape…',c:{all:'All',weapon:'Weapons',off:'Off-hand',head:'Head',armor:'Armor',shoes:'Shoes',cape:'Capes',bag:'Bags',mount:'Mounts',food:'Food',potion:'Potions',res:'Resources',art:'Artifacts',other:'Other'},
+loadItems:'Loading the item list…',errItems:'Couldn’t load the item list. Check your connection and reload the page.',loading:'Loading prices…',errP:'The price server isn’t responding. Try again in a minute.',none:'Nothing found',tier:'Tier',ench:'Enchantment',qual:'Quality',q5:['Normal','Good','Outstanding','Excellent','Masterpiece'],
+city:'City',sell:'Sell from',buy:'Buy up to',ago:'ago',h:'h',d:'d',min:'min',nodata:'no data',old:'old',
+flipT:'Buy and resell',buyAt:'Buy in',sellAt:'Sell in',inst:'Instant to buy order',order:'Place sell order',profit:'Profit per item',taxN:'after {t}% tax',feeN:'+ 2.5% setup fee',noFlip:'Not enough data to calculate.',
+hist:'Average price, 30 days',noHist:'No price history yet.',star:'Add to favorites',watch:'Favorites',watchE:'Tap ☆ next to an item to add it here.',cheap:'from',refresh:'Refresh',
+foot:'Fan site for team Aventus, not affiliated with Sandbox Interactive. Prices — Albion Online Data Project (sent by players), icons — Albion Online Render API. Taxes: 4% with premium, 8% without, 2.5% setup fee — may change with patches.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tx=L[CM.lang],cat='all',sel=null,T=4,E=0,Q=1,P=null,H=null,hidden={},err='';
+let watch=[];try{watch=JSON.parse(get('ao-watch')||'[]')}catch(e){}
+let prem=get('ao-prem')!=='0';
+const LC={ru:'ru-RU',uk:'uk-UA',be:'be-BY',it:'it-IT',en:'en-US'};
+const num=v=>Math.round(v).toLocaleString(LC[CM.lang]||'en-US');
+const age=h=>h==null?'':h<1?`${Math.max(1,Math.round(h*60))} ${tx.min} ${tx.ago}`:h<48?`${Math.round(h)} ${tx.h} ${tx.ago}`:`${Math.round(h/24)} ${tx.d} ${tx.ago}`;
+const TAX=()=>prem?.04:.08,FEE=.025;
+function drawCats(){$('cats').innerHTML=['all',...CATS].map(c=>`<button data-c="${c}" aria-pressed="${cat===c}">${esc(tx.c[c])}</button>`).join('')}
+function drawRes(){
+  if(!AO.items){$('res').innerHTML='';return}
+  const q=$('q').value;
+  if(!q&&cat==='all'){$('res').innerHTML='';return}
+  const r=AO.search(q,cat==='all'?null:cat,60);
+  $('res').innerHTML=r.length?r.map(o=>`<button class="ri" data-b="${esc(o.b)}"><img src="${AO.icon(AO.idOf(o,AO.tiers(o).includes(4)?4:AO.tiers(o)[0],0),1,64)}" alt="" loading="lazy"><span>${esc(AO.nm(o))}<small>${esc(tx.c[o.c])}</small></span></button>`).join(''):`<p class="note">${esc(tx.none)}</p>`;
+}
+function pick(b){
+  const o=AO.byBase(b);if(!o)return;sel=o;const ts=AO.tiers(o);if(!ts.includes(T))T=ts.includes(4)?4:ts[0];if(!AO.enchants(o,T).includes(E))E=0;
+  $('q').value='';drawRes();try{history.replaceState(null,'','#'+b)}catch(e){}
+  drawItem();loadPrices();$('item').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const curId=()=>AO.idOf(sel,T,E);
+function drawItem(){
+  if(!sel){$('item').innerHTML='';return}
+  const id=curId(),ts=AO.tiers(sel),es=AO.enchants(sel,T),fav=watch.includes(sel.b);
+  let h=`<div class="ip"><div class="ih"><img src="${AO.icon(id,Q,128)}" alt=""><div><h2>${esc(AO.nm(sel))}</h2><code>${esc(id)}</code></div><button class="star" id="star" aria-pressed="${fav}" title="${esc(tx.star)}" aria-label="${esc(tx.star)}">${fav?'★':'☆'}</button></div>
+  <div class="opts"><div><label>${esc(tx.tier)}</label><div class="pills" id="tiers">${ts.map(t=>`<button data-t="${t}" aria-pressed="${t===T}">T${t}</button>`).join('')}</div></div>
+  ${es.length>1?`<div><label>${esc(tx.ench)}</label><div class="pills" id="ench">${es.map(e=>`<button class="e${e}" data-e="${e}" aria-pressed="${e===E}">.${e}</button>`).join('')}</div></div>`:''}
+  <div><label for="qs">${esc(tx.qual)}</label><select class="qs" id="qs">${[1,2,3,4,5].map(q=>`<option value="${q}"${q===Q?' selected':''}>${esc(tx.q5[q-1])}</option>`).join('')}</select></div>
+  <div><label>&nbsp;</label><button class="btn" id="rf" style="min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#1e2127;cursor:pointer">${esc(tx.refresh)}</button></div></div>`;
+  if(err)h+=`<p class="msg2 err">${esc(err)}</p>`;
+  else if(!P)h+=`<p class="msg2">${esc(tx.loading)}</p>`;
+  else h+=table()+flip()+histHTML();
+  $('item').innerHTML=h+'</div>';
+}
+function rows(){const m={};(P||[]).forEach(p=>{if(p.item_id!==curId()||(p.quality&&p.quality!==Q))return;m[p.city]=p});return AO.CITIES.map(c=>({c,p:m[c]||{}}))}
+function table(){
+  const R=rows(),sells=R.filter(r=>r.c!=='Black Market'&&r.p.sell_price_min>0),buys=R.filter(r=>r.p.buy_price_max>0);
+  const minS=Math.min(...sells.map(r=>r.p.sell_price_min)),maxB=Math.max(...buys.map(r=>r.p.buy_price_max));
+  const cell=(v,d,cls)=>{if(!(v>0))return `<td class="n" style="color:#5b616b">—</td>`;const a=AO.ageH(d);return `<td class="n"><span class="${cls||''}">${num(v)}</span><small class="${a>24?'old':''}">${age(a)}</small></td>`};
+  return `<div class="tw"><table class="pt"><thead><tr><th>${esc(tx.city)}</th><th class="n" style="text-align:right">${esc(tx.sell)}</th><th class="n" style="text-align:right">${esc(tx.buy)}</th></tr></thead><tbody>${R.map(({c,p})=>`<tr class="${c==='Black Market'?'bm':''}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${CC[c]};margin-right:8px"></i>${esc(c)}</td>${cell(p.sell_price_min,p.sell_price_min_date,p.sell_price_min===minS?'best':'')}${cell(p.buy_price_max,p.buy_price_max_date,p.buy_price_max===maxB?'top2':'')}</tr>`).join('')}</tbody></table></div>`;
+}
+function flip(){
+  const R=rows(),sells=R.filter(r=>r.c!=='Black Market'&&r.p.sell_price_min>0);
+  if(!sells.length)return `<p class="note" style="margin-top:10px">${esc(tx.noFlip)}</p>`;
+  const lo=sells.reduce((a,b)=>b.p.sell_price_min<a.p.sell_price_min?b:a);
+  const buys=R.filter(r=>r.p.buy_price_max>0&&r.c!==lo.c),hiB=buys.length?buys.reduce((a,b)=>b.p.buy_price_max>a.p.buy_price_max?b:a):null;
+  const others=sells.filter(r=>r.c!==lo.c),hiS=others.length?others.reduce((a,b)=>b.p.sell_price_min>a.p.sell_price_min?b:a):null;
+  const t=TAX(),card=(title,city,gross,fee)=>{if(!city)return '';const net=gross*(1-t-(fee?FEE:0))-lo.p.sell_price_min;return `<div class="fc"><h3>${esc(title)}</h3><p>${esc(tx.buyAt)} <b>${esc(lo.c)}</b>: ${num(lo.p.sell_price_min)}</p><p>${esc(tx.sellAt)} <b>${esc(city)}</b>: ${num(gross)}</p><p class="note">${esc(tx.taxN.replace('{t}',t*100))}${fee?' '+esc(tx.feeN):''}</p><b class="v ${net>=0?'pos':'neg'}">${net>=0?'+':''}${num(net)}</b><p class="note">${esc(tx.profit)}</p></div>`};
+  return `<h2 class="h" style="margin-top:16px">${esc(tx.flipT)}</h2><div class="flip">${hiB?card(tx.inst,hiB.c,hiB.p.buy_price_max,false):''}${hiS?card(tx.order,hiS.c,hiS.p.sell_price_min,true):''}</div>`;
+}
+function histHTML(){
+  const id=curId();if(!H)return `<div class="hist"><h2 class="h">${esc(tx.hist)}</h2><p class="note">${esc(tx.loading)}</p></div>`;
+  const ser=(Array.isArray(H)?H:[]).filter(s=>s&&s.item_id===id&&Array.isArray(s.data)&&s.data.length&&(!s.quality||s.quality===Q));
+  if(!ser.length)return `<div class="hist"><h2 class="h">${esc(tx.hist)}</h2><p class="note">${esc(tx.noHist)}</p></div>`;
+  const vis=ser.filter(s=>!hidden[s.location]);
+  const pts=vis.flatMap(s=>s.data.map(d=>[Date.parse(/Z$/.test(d.timestamp)?d.timestamp:d.timestamp+'Z'),d.avg_price]));
+  const W=800,Hh=220,pad=44;let svg='';
+  if(pts.length){const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0]))||x0+1,y0=0,y1=Math.max(...pts.map(p=>p[1]))*1.1||1;
+    const X=t=>pad+(t-x0)/((x1-x0)||1)*(W-pad-10),Y=v=>Hh-24-(v-y0)/(y1-y0)*(Hh-40);
+    for(let k=0;k<=3;k++){const v=y1*k/3;svg+=`<line x1="${pad}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#23272e"/><text x="${pad-6}" y="${Y(v)+4}" fill="#6b717b" font-size="11" text-anchor="end">${v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v)}</text>`}
+    vis.forEach(s=>{const d=s.data.map(p=>[Date.parse(/Z$/.test(p.timestamp)?p.timestamp:p.timestamp+'Z'),p.avg_price]).sort((a,b)=>a[0]-b[0]);svg+=`<polyline fill="none" stroke="${CC[s.location]||'#888'}" stroke-width="2" points="${d.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`});
+    const f=t=>new Date(t).toLocaleDateString(LC[CM.lang],{day:'numeric',month:'short'});svg+=`<text x="${pad}" y="${Hh-6}" fill="#6b717b" font-size="11">${f(x0)}</text><text x="${W-10}" y="${Hh-6}" fill="#6b717b" font-size="11" text-anchor="end">${f(x1)}</text>`}
+  return `<div class="hist"><h2 class="h">${esc(tx.hist)}</h2><svg viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="${esc(tx.hist)}">${svg}</svg><div class="lg" id="lg">${ser.map(s=>`<button data-l="${esc(s.location)}" aria-pressed="${!hidden[s.location]}"><i style="background:${CC[s.location]||'#888'}"></i>${esc(s.location)}</button>`).join('')}</div></div>`;
+}
+let req=0;
+function loadPrices(){
+  if(!sel)return;const my=++req,id=curId();P=null;H=null;err='';drawItem();
+  AO.prices([id]).then(d=>{if(my!==req)return;P=Array.isArray(d)?d:[];drawItem()}).catch(()=>{if(my!==req)return;err=tx.errP;drawItem()});
+  AO.history(id,Q,30).then(d=>{if(my!==req)return;H=d;if(P)drawItem()}).catch(()=>{if(my!==req)return;H=[];if(P)drawItem()});
+}
+function drawWatch(){
+  if(!AO.items){$('watch').innerHTML='';return}
+  const list=watch.map(b=>AO.byBase(b)).filter(Boolean);
+  $('watch').innerHTML=`<h2 class="h">★ ${esc(tx.watch)}</h2>`+(list.length?`<div class="wl">${list.map(o=>{const id=AO.idOf(o,AO.tiers(o).includes(4)?4:AO.tiers(o)[0],0);return `<button class="ri" data-b="${esc(o.b)}"><img src="${AO.icon(id,1,64)}" alt="" loading="lazy"><span>${esc(AO.nm(o))}<small>${esc(id)}</small></span><b data-w="${esc(id)}"></b></button>`}).join('')}</div>`:`<p class="note">${esc(tx.watchE)}</p>`);
+  const ids=list.map(o=>AO.idOf(o,AO.tiers(o).includes(4)?4:AO.tiers(o)[0],0));
+  if(ids.length)AO.prices(ids.slice(0,40),1).then(d=>{const m={};(d||[]).forEach(p=>{if(p.city!=='Black Market'&&p.sell_price_min>0&&(!m[p.item_id]||p.sell_price_min<m[p.item_id]))m[p.item_id]=p.sell_price_min});document.querySelectorAll('#watch [data-w]').forEach(b=>{const v=m[b.dataset.w];b.textContent=v?`${tx.cheap} ${num(v)}`:''})}).catch(()=>{});
+}
+function drawSrv(){document.querySelectorAll('#srv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===AO.server()));$('prem').checked=prem}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('q').placeholder=tx.q;$('q').setAttribute('aria-label',tx.q);
+  drawSrv();drawCats();drawRes();drawItem();drawWatch();
+  if(!AO.items)$('state').innerHTML=`<p class="msg2">${esc(tx.loadItems)}</p>`;
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('srv').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;AO.setServer(b.dataset.s);drawSrv();loadPrices();drawWatch()});
+$('prem').addEventListener('change',e=>{prem=e.target.checked;put('ao-prem',prem?'1':'0');drawItem()});
+$('q').addEventListener('input',drawRes);
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawCats();drawRes()});
+document.addEventListener('click',e=>{const r=e.target.closest('.ri[data-b]');if(r){pick(r.dataset.b);return}});
+$('item').addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t){T=+t.dataset.t;if(!AO.enchants(sel,T).includes(E))E=0;loadPrices();return}
+  const n=e.target.closest('[data-e]');if(n){E=+n.dataset.e;loadPrices();return}
+  if(e.target.closest('#rf')){loadPrices();return}
+  if(e.target.closest('#star')){const i=watch.indexOf(sel.b);if(i>=0)watch.splice(i,1);else watch.unshift(sel.b);put('ao-watch',JSON.stringify(watch));drawItem();drawWatch();return}
+  const l=e.target.closest('#lg [data-l]');if(l){hidden[l.dataset.l]=!hidden[l.dataset.l];drawItem()}});
+$('item').addEventListener('change',e=>{if(e.target.id==='qs'){Q=+e.target.value;loadPrices()}});
+CM.on('lang',apply);
+apply();
+AO.onRu(()=>{drawRes();drawItem();drawWatch()});
+AO.load().then(()=>{$('state').innerHTML='';AO.loadRu().catch(()=>{});drawRes();drawWatch();const h=decodeURIComponent((location.hash||'').slice(1));if(h&&AO.byBase(h))pick(h)}).catch(()=>{$('state').innerHTML=`<p class="msg2 err">${esc(tx.errItems)}</p>`});
+}
+</script>
+</body>
+</html>

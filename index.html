@@ -52,11 +52,14 @@ button{font:inherit;color:inherit}
   </header>
 
 <style>
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,28px);max-width:1100px;width:100%;margin:0 auto}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,28px);max-width:1280px;width:100%;margin:0 auto}
+@media(max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.games{grid-template-columns:minmax(0,1fr)}}
+
 .game{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#10141b;color:inherit;text-decoration:none;cursor:pointer;text-align:left;padding:0;transition:transform .2s,border-color .2s,box-shadow .2s}
 .game:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 14px 40px #1e6bff33}
 .cover{aspect-ratio:16/10;background:#000 center/cover no-repeat;position:relative}
+.cover.ao{background-position:0% center}
 .cover.dota{background-size:auto 120%;background-color:#000}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#10141bee)}
 .badge{position:absolute;top:12px;left:12px;z-index:1;font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;background:#e0242f;color:#fff}
@@ -81,6 +84,10 @@ footer{margin-top:auto;padding-top:clamp(24px,5vh,56px);text-align:center;color:
       <div class="cover dota" style="background-image:url(img/dota2-cover.jpg)"><span class="badge soon" id="soon"></span></div>
       <div class="gbody"><div><h2>Dota 2</h2><p id="dotaP"></p></div><span class="arrow" aria-hidden="true">…</span></div>
     </button>
+    <a class="game" href="albion-market.html" id="ao">
+      <div class="cover ao" style="background-image:url(img/albion-cover.jpg)"><span class="badge" id="ready2"></span></div>
+      <div class="gbody"><div><h2>Albion Online</h2><p id="aoP"></p></div><span class="arrow" aria-hidden="true">→</span></div>
+    </a>
     <a class="game" href="collections.html" id="rr">
       <div class="cover" style="background-image:url(img/robrun-cover.jpg)"><span class="badge" id="ready"></span></div>
       <div class="gbody"><div><h2>ROB RUN</h2><p id="rrP"></p></div><span class="arrow" aria-hidden="true">→</span></div>
@@ -93,18 +100,18 @@ footer{margin-top:auto;padding-top:clamp(24px,5vh,56px);text-align:center;color:
 <script>
 {
 const L={
-be:{donL:'Падтрымаць праект',about:'Пра сайт і зваротная сувязь',t:'Aventus — сайт каманды',h1:'Сардэчна запрашаем на сайт каманды <b>Aventus</b>',pick:'Выберыце гульню, якая вам патрэбна',soon:'У распрацоўцы',ready:'Гатова',dotaP:'Раздзел хутка з’явіцца',rrP:'Калекцыі, ферма, мапа і камандныя пакоі',msg:'Раздзел Dota 2 зараз у распрацоўцы. Зазірніце пазней!',foot:'Фанацкі сайт каманды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-ru:{donL:'Поддержать проект',about:'О сайте и обратная связь',t:'Aventus — сайт команды',h1:'Добро пожаловать на сайт команды <b>Aventus</b>',pick:'Выберите игру, которая вам нужна',soon:'В разработке',ready:'Готово',dotaP:'Раздел скоро появится',rrP:'Коллекции, ферма, карта и командные комнаты',msg:'Раздел Dota 2 сейчас в разработке. Загляните позже!',foot:'Фанатский сайт команды Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-uk:{donL:'Підтримати проєкт',about:'Про сайт і зворотний зв’язок',t:'Aventus — сайт команди',h1:'Ласкаво просимо на сайт команди <b>Aventus</b>',pick:'Виберіть гру, яка вам потрібна',soon:'У розробці',ready:'Готово',dotaP:'Розділ скоро з’явиться',rrP:'Колекції, ферма, мапа й командні кімнати',msg:'Розділ Dota 2 зараз у розробці. Загляньте пізніше!',foot:'Фанатський сайт команди Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-it:{donL:'Sostieni il progetto',about:'Info sul sito e feedback',t:'Aventus — sito del team',h1:'Benvenuti sul sito del team <b>Aventus</b>',pick:'Scegli il gioco che ti serve',soon:'In sviluppo',ready:'Pronto',dotaP:'La sezione arriverà presto',rrP:'Collezioni, fattoria, mappa e stanze del team',msg:'La sezione Dota 2 è in sviluppo. Torna più tardi!',foot:'Sito fan del team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'},
-en:{donL:'Support the project',about:'About the site and feedback',t:'Aventus — team site',h1:'Welcome to the <b>Aventus</b> team site',pick:'Choose the game you need',soon:'In development',ready:'Ready',dotaP:'This section is coming soon',rrP:'Collections, farm, map and team rooms',msg:'The Dota 2 section is in development. Check back later!',foot:'Fan site for team Aventus. ROB RUN © Kefir, Dota 2 © Valve.'}};
+be:{donL:'Падтрымаць праект',about:'Пра сайт і зваротная сувязь',t:'Aventus — сайт каманды',h1:'Сардэчна запрашаем на сайт каманды <b>Aventus</b>',pick:'Выберыце гульню, якая вам патрэбна',soon:'У распрацоўцы',ready:'Гатова',aoP:'Рынак з цэнамі і білды каманды',dotaP:'Раздзел хутка з’явіцца',rrP:'Калекцыі, ферма, мапа і камандныя пакоі',msg:'Раздзел Dota 2 зараз у распрацоўцы. Зазірніце пазней!',foot:'Фанацкі сайт каманды Aventus. ROB RUN © Kefir, Dota 2 © Valve, Albion Online © Sandbox Interactive.'},
+ru:{donL:'Поддержать проект',about:'О сайте и обратная связь',t:'Aventus — сайт команды',h1:'Добро пожаловать на сайт команды <b>Aventus</b>',pick:'Выберите игру, которая вам нужна',soon:'В разработке',ready:'Готово',aoP:'Рынок с ценами и билды команды',dotaP:'Раздел скоро появится',rrP:'Коллекции, ферма, карта и командные комнаты',msg:'Раздел Dota 2 сейчас в разработке. Загляните позже!',foot:'Фанатский сайт команды Aventus. ROB RUN © Kefir, Dota 2 © Valve, Albion Online © Sandbox Interactive.'},
+uk:{donL:'Підтримати проєкт',about:'Про сайт і зворотний зв’язок',t:'Aventus — сайт команди',h1:'Ласкаво просимо на сайт команди <b>Aventus</b>',pick:'Виберіть гру, яка вам потрібна',soon:'У розробці',ready:'Готово',aoP:'Ринок із цінами та білди команди',dotaP:'Розділ скоро з’явиться',rrP:'Колекції, ферма, мапа й командні кімнати',msg:'Розділ Dota 2 зараз у розробці. Загляньте пізніше!',foot:'Фанатський сайт команди Aventus. ROB RUN © Kefir, Dota 2 © Valve, Albion Online © Sandbox Interactive.'},
+it:{donL:'Sostieni il progetto',about:'Info sul sito e feedback',t:'Aventus — sito del team',h1:'Benvenuti sul sito del team <b>Aventus</b>',pick:'Scegli il gioco che ti serve',soon:'In sviluppo',ready:'Pronto',aoP:'Mercato con i prezzi e build del team',dotaP:'La sezione arriverà presto',rrP:'Collezioni, fattoria, mappa e stanze del team',msg:'La sezione Dota 2 è in sviluppo. Torna più tardi!',foot:'Sito fan del team Aventus. ROB RUN © Kefir, Dota 2 © Valve, Albion Online © Sandbox Interactive.'},
+en:{donL:'Support the project',about:'About the site and feedback',t:'Aventus — team site',h1:'Welcome to the <b>Aventus</b> team site',pick:'Choose the game you need',soon:'In development',ready:'Ready',aoP:'Market prices and team builds',dotaP:'This section is coming soon',rrP:'Collections, farm, map and team rooms',msg:'The Dota 2 section is in development. Check back later!',foot:'Fan site for team Aventus. ROB RUN © Kefir, Dota 2 © Valve, Albion Online © Sandbox Interactive.'}};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const $=id=>document.getElementById(id);
-let lang=get('rr-lang');if(!L[lang])lang=({ru:'ru',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'uk');
+let lang=get('rr-lang');if(!L[lang])lang=({ru:'ru',be:'be',it:'it',en:'en'}[(navigator.language||'').slice(0,2)]||'uk');
 function apply(){
   const t=L[lang];document.documentElement.lang=lang;document.title=t.t;
-  $('h1').innerHTML=t.h1;['pick','soon','ready','dotaP','rrP','foot','about','donL'].forEach(k=>$(k).textContent=t[k]);
+  $('h1').innerHTML=t.h1;['pick','soon','ready','dotaP','rrP','aoP','foot','about','donL'].forEach(k=>$(k).textContent=t[k]);$('ready2').textContent=t.ready;
   if(!$('msg').hidden)$('msg').textContent=t.msg;
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
 }

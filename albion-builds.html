@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Білди Albion — Aventus</title>
+<meta name="claude:search" content="Конструктор білдів Albion Online для команди Aventus: зброя, броня, плащ, маунт, їжа й зілля з іконками, ролі, контент і вартість білда за цінами ринку.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="updates.js"></script>
+<script src="common.js"></script>
+<script src="albion.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Albion Online — розділ сайту команди Aventus. Дані: Albion Online Data Project, іконки: Render API Sandbox Interactive. */
+:root{color-scheme:dark;--bg:#101215;--card:#181b20;--ink:#eef0f3;--mute:#9aa1ac;--line:#262b33;--red:#e0242f;--u:#5fd93a;--e:#d44fe8;--l:#f2c200;--x:#e23b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-page="aoB" data-game="albion">
+
+<style>
+.top{background:#14161a;border-bottom:4px solid var(--red)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+.top h1{font-size:clamp(30px,5.5vw,50px)}
+.top p{max-width:70ch;margin:10px 0 0;color:#b7bdc6}
+.langs{display:flex;gap:4px;background:#1e2127;padding:4px;border-radius:24px}
+.langs button{min-width:48px;min-height:44px;border:0;border-radius:20px;background:none;color:#b7bdc6;cursor:pointer;font-weight:700}
+.langs button[aria-pressed=true]{background:#eef0f3;color:#14161a}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><nav class="pages" id="pages"></nav><h1 data-i="title"></h1></div>
+    <div class="langs" id="langs"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="be">BE</button><button data-l="it">IT</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-i="sub"></p>
+</div></header>
+
+<style>
+.tb2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.add{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#e9c46a;color:#1a1410;font:16px "Russo One",sans-serif;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;padding-bottom:2px}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#14161a;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:#eef0f3;color:#14161a;border-color:#eef0f3}
+.src{font-size:14px;color:var(--mute);margin:4px 0 14px}.src a{color:#e9c46a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.bc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,#e9c46a);padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px}
+.bc:hover{border-color:#3a414c;border-top-color:var(--rc,#e9c46a)}
+.bc h3{font-size:18px;line-height:1.15}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:3px 8px;border-radius:10px;background:#1e2127;color:#cfd4dc}
+.tag.r{background:var(--rc);color:#14161a;font-weight:700}
+.ics{display:flex;flex-wrap:wrap;gap:4px}
+.ics img,.ics span{width:44px;height:44px;border-radius:4px;background:#121417}
+.by{font-size:12px;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);grid-column:1/-1}
+.dlg{position:fixed;inset:0;z-index:80;background:#000b;display:grid;place-items:end center}
+@media(min-width:760px){.dlg{place-items:center;padding:20px}}
+.box{width:min(760px,100%);max-height:94vh;overflow:auto;background:#14161a;border:1px solid #2f343d;border-top:4px solid #e9c46a;border-radius:14px 14px 0 0;padding:16px}
+@media(min-width:760px){.box{border-radius:14px}}
+.bh{display:flex;gap:10px;align-items:center;margin-bottom:12px}.bh h2{flex:1;font-size:clamp(20px,3vw,26px)}
+.x{flex:none;width:44px;height:44px;border:0;background:#1e2127;border-radius:22px;font-size:24px;cursor:pointer;color:#cfd4dc}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:12px}
+.fr label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.fr input,.fr select,textarea{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);background:#0c0e11;color:inherit;font:inherit;border-radius:4px}
+textarea{min-height:90px;padding:10px 12px;resize:vertical}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 14px}
+.sl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#1b1e23;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-height:104px;font-size:12px;color:var(--mute);text-align:center}
+.sl:hover{border-color:#e9c46a}
+.sl img,.sl i{width:64px;height:64px}.sl i{display:grid;place-items:center;font-style:normal;font-size:26px;color:#4a515c;border:2px dashed #3a414c;border-radius:6px}
+.sl b{color:#e6e8eb;font-weight:500;font-size:12px;line-height:1.15}
+.sl[disabled]{opacity:.35;cursor:not-allowed}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#1e2127;cursor:pointer;font-weight:700}
+.acts .pri{background:#e9c46a;color:#1a1410;border-color:#e9c46a}
+.acts .del{color:#ff9aa0;border-color:#5a2226}
+.cost{margin-top:12px}
+.cost table{width:100%;border-collapse:collapse;font-size:14px}
+.cost td{padding:6px;border-bottom:1px solid var(--line)}.cost td.n{text-align:right;font-variant-numeric:tabular-nums}
+.cost tfoot td{font-weight:700;color:#e9c46a;font-size:16px}
+.pk .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px;margin-top:10px}
+.ri{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;min-height:56px}
+.ri:hover{border-color:#e9c46a}.ri img{width:44px;height:44px;flex:none}
+#pq{width:100%;min-height:48px;padding:0 14px;font-size:16px;border:1px solid var(--line);background:#0c0e11;color:inherit;border-radius:4px;font-family:inherit}
+.msg2{padding:14px;background:var(--card);border-left:4px solid #e9c46a;margin:0 0 14px;color:#d4d8df}.msg2.err{border-left-color:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pills button{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);background:#1e2127;cursor:pointer;font-weight:700;border-radius:6px}
+.pills button[aria-pressed=true]{background:#e9c46a;color:#1a1410;border-color:#e9c46a}
+footer{color:var(--mute)}
+</style>
+
+<main class="band"><div class="wrap">
+  <div class="tb2"><button class="add" id="add"></button></div>
+  <div class="chips" id="roles"></div>
+  <div class="chips" id="conts"></div>
+  <p class="src" id="src"></p>
+  <div id="state"></div>
+  <div class="grid" id="grid"></div>
+</div></main>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div class="dlg hide pk" id="pk" role="dialog" aria-modal="true" style="z-index:90"><div class="box" id="pbox"></div></div>
+
+<footer class="band"><div class="wrap" style="font-size:14px" data-i="foot"></div></footer>
+
+<script>
+{
+const SLOTS=[['weapon','weapon'],['off','off'],['head','head'],['armor','armor'],['shoes','shoes'],['cape','cape'],['bag','bag'],['mount','mount'],['food','food'],['potion','potion']];
+const ROLES=['tank','heal','mdps','rdps','sup'],RCOL={tank:'#3b8fe9',heal:'#5fd93a',mdps:'#e0242f',rdps:'#e9a23b',sup:'#a35be0'};
+const CONT=['zvz','small','gank','dung','aval','pve','solo'];
+const L={
+uk:{title:'Білди Albion',sub:'Збирайте білди для команди: зброя, броня, плащ, маунт, їжа й зілля з іконками гри. У кімнаті команди білди спільні, без команди — зберігаються у вашому браузері.',add:'+ Новий білд',all:'Усі',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рендж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Мала група',gank:'Ганк',dung:'Данжі',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
+slot:{weapon:'Зброя',off:'Друга рука',head:'Голова',armor:'Броня',shoes:'Взуття',cape:'Плащ',bag:'Сумка',mount:'Маунт',food:'Їжа',potion:'Зілля'},
+srcRoom:'Білди кімнати «{r}» — їх бачить уся команда.',srcLocal:'Білди зберігаються в цьому браузері. Щоб ділитися з командою, увійдіть у кімнату на сторінці',srcLink:'«Команда»',
+empty:'Білдів поки немає. Натисніть «+ Новий білд».',loadItems:'Завантажую список предметів…',errItems:'Не вдалося завантажити список предметів. Перевірте інтернет і оновіть сторінку.',
+name:'Назва',nameP:'Наприклад: Клеймор для ZvZ',roleL:'Роль',contL:'Контент',tier:'Тир',ench:'Зачарування',notes:'Нотатки: спели, ротація, на що звернути увагу',
+save:'Зберегти',del:'Видалити',delQ:'Точно видалити?',link:'Скопіювати посилання',copied:'Посилання скопійовано',cost:'Вартість за ринком',close:'Закрити',saveMine:'Зберегти собі',shared:'Білд за посиланням',
+pick:'Виберіть предмет',search:'Пошук англійською або російською…',none:'Нічого не знайдено',clear:'Прибрати',twoH:'дворучна зброя',
+cItem:'Предмет',cCity:'Найдешевше',cTotal:'Разом',cNo:'немає цін',cLoad:'Рахую…',cErr:'Сервер цін не відповідає.',cNote:'Найнижча ціна продажу серед міст (без Чорного ринку), звичайна якість, сервер — як на сторінці «Ринок».',
+by:'додав',newB:'Новий білд',edit:'Білд',
+foot:'Фанатський сайт команди Aventus, не пов’язаний із Sandbox Interactive. Список предметів — Albion Online Data Project, іконки — Render API Albion Online.'},
+ru:{title:'Билды Albion',sub:'Собирайте билды для команды: оружие, броня, плащ, маунт, еда и зелья с иконками игры. В комнате команды билды общие, без команды — хранятся в вашем браузере.',add:'+ Новый билд',all:'Все',role:{tank:'Танк',heal:'Хил',mdps:'Мили ДД',rdps:'Рейндж ДД',sup:'Саппорт'},cont:{zvz:'ZvZ',small:'Малая группа',gank:'Ганк',dung:'Данжи',aval:'Авалон',pve:'PvE / фарм',solo:'Соло'},
+slot:{weapon:'Оружие',off:'Вторая рука',head:'Голова',armor:'Броня',shoes:'Обувь',cape:'Плащ',bag:'Сумка',mount:'Маунт',food:'Еда',potion:'Зелье'},
+srcRoom:'Билды комнаты «{r}» — их видит вся команда.',srcLocal:'Билды хранятся в этом браузере. Чтобы делиться с командой, войдите в комнату на странице',srcLink:'«Команда»',
+empty:'Билдов пока нет. Нажмите «+ Новый билд».',loadItems:'Загружаю список предметов…',errItems:'Не удалось загрузить список предметов. Проверьте интернет и обновите страницу.',
+name:'Название',nameP:'Например: Клеймор для ZvZ',roleL:'Роль',contL:'Контент',tier:'Тир',ench:'Зачарование',notes:'Заметки: спеллы, ротация, на что обратить внимание',
+save:'Сохранить',del:'Удалить',delQ:'Точно удалить?',link:'Скопировать ссылку',copied:'Ссылка скопирована',cost:'Стоимость по рынку',close:'Закрыть',saveMine:'Сохранить себе',shared:'Билд по ссылке',
+pick:'Выберите предмет',search:'Поиск на английском или русском…',none:'Ничего не найдено',clear:'Убрать',twoH:'двуручное оружие',
+cItem:'Предмет',cCity:'Дешевле всего',cTotal:'Итого',cNo:'нет цен',cLoad:'Считаю…',cErr:'Сервер цен не отвечает.',cNote:'Самая низкая цена продажи среди городов (без Чёрного рынка), обычное качество, сервер — как на странице «Рынок».',
+by:'добавил',newB:'Новый билд',edit:'Билд',
+foot:'Фанатский сайт команды Aventus, не связан с Sandbox Interactive. Список предметов — Albion Online Data Project, иконки — Render API Albion Online.'},
+be:{title:'Білды Albion',sub:'Збірайце білды для каманды: зброя, браня, плашч, маўнт, ежа і зеллі з іконкамі гульні. У пакоі каманды білды агульныя, без каманды — захоўваюцца ў вашым браўзеры.',add:'+ Новы білд',all:'Усе',role:{tank:'Танк',heal:'Хіл',mdps:'Мілі ДД',rdps:'Рэйндж ДД',sup:'Сапорт'},cont:{zvz:'ZvZ',small:'Малая група',gank:'Ганк',dung:'Данжы',aval:'Авалон',pve:'PvE / фарм',solo:'Сола'},
+slot:{weapon:'Зброя',off:'Другая рука',head:'Галава',armor:'Браня',shoes:'Абутак',cape:'Плашч',bag:'Сумка',mount:'Маўнт',food:'Ежа',potion:'Зелле'},
+srcRoom:'Білды пакоя «{r}» — іх бачыць уся каманда.',srcLocal:'Білды захоўваюцца ў гэтым браўзеры. Каб дзяліцца з камандай, увайдзіце ў пакой на старонцы',srcLink:'«Каманда»',
+empty:'Білдаў пакуль няма. Націсніце «+ Новы білд».',loadItems:'Загружаю спіс прадметаў…',errItems:'Не ўдалося загрузіць спіс прадметаў. Праверце інтэрнэт і абнавіце старонку.',
+name:'Назва',nameP:'Напрыклад: Клеймор для ZvZ',roleL:'Роля',contL:'Кантэнт',tier:'Тыр',ench:'Зачараванне',notes:'Нататкі: спелы, ратацыя, на што звярнуць увагу',
+save:'Захаваць',del:'Выдаліць',delQ:'Дакладна выдаліць?',link:'Скапіяваць спасылку',copied:'Спасылка скапіявана',cost:'Кошт па рынку',close:'Закрыць',saveMine:'Захаваць сабе',shared:'Білд па спасылцы',
+pick:'Выберыце прадмет',search:'Пошук па-англійску або па-руску…',none:'Нічога не знойдзена',clear:'Прыбраць',twoH:'двухручная зброя',
+cItem:'Прадмет',cCity:'Танней за ўсё',cTotal:'Разам',cNo:'няма цэн',cLoad:'Лічу…',cErr:'Сервер цэн не адказвае.',cNote:'Самая нізкая цана продажу сярод гарадоў (без Чорнага рынку), звычайная якасць, сервер — як на старонцы «Рынак».',
+by:'дадаў',newB:'Новы білд',edit:'Білд',
+foot:'Фанацкі сайт каманды Aventus, не звязаны з Sandbox Interactive. Спіс прадметаў — Albion Online Data Project, іконкі — Render API Albion Online.'},
+it:{title:'Build Albion',sub:'Crea build per il team: arma, armatura, mantello, cavalcatura, cibo e pozioni con le icone del gioco. Nella stanza del team le build sono condivise, senza team restano nel tuo browser.',add:'+ Nuova build',all:'Tutte',role:{tank:'Tank',heal:'Healer',mdps:'DPS mischia',rdps:'DPS distanza',sup:'Support'},cont:{zvz:'ZvZ',small:'Piccolo gruppo',gank:'Gank',dung:'Dungeon',aval:'Avalon',pve:'PvE / farm',solo:'Solo'},
+slot:{weapon:'Arma',off:'Mano secondaria',head:'Testa',armor:'Armatura',shoes:'Scarpe',cape:'Mantello',bag:'Borsa',mount:'Cavalcatura',food:'Cibo',potion:'Pozione'},
+srcRoom:'Build della stanza «{r}»: le vede tutto il team.',srcLocal:'Le build restano in questo browser. Per condividerle con il team entra in una stanza nella pagina',srcLink:'«Team»',
+empty:'Ancora nessuna build. Tocca «+ Nuova build».',loadItems:'Carico la lista degli oggetti…',errItems:'Impossibile caricare la lista degli oggetti. Controlla la connessione e ricarica la pagina.',
+name:'Nome',nameP:'Per esempio: Claymore per ZvZ',roleL:'Ruolo',contL:'Contenuto',tier:'Tier',ench:'Incantamento',notes:'Note: spell, rotazione, cosa tenere d’occhio',
+save:'Salva',del:'Elimina',delQ:'Eliminare davvero?',link:'Copia link',copied:'Link copiato',cost:'Costo al mercato',close:'Chiudi',saveMine:'Salva per me',shared:'Build da link',
+pick:'Scegli un oggetto',search:'Cerca in inglese o russo…',none:'Nessun risultato',clear:'Rimuovi',twoH:'arma a due mani',
+cItem:'Oggetto',cCity:'Più economico',cTotal:'Totale',cNo:'nessun prezzo',cLoad:'Calcolo…',cErr:'Il server dei prezzi non risponde.',cNote:'Prezzo di vendita più basso tra le città (senza Mercato Nero), qualità normale, server come nella pagina «Mercato».',
+by:'aggiunta da',newB:'Nuova build',edit:'Build',
+foot:'Sito fan del team Aventus, non affiliato a Sandbox Interactive. Lista oggetti — Albion Online Data Project, icone — Render API di Albion Online.'},
+en:{title:'Albion builds',sub:'Put together builds for the team: weapon, armor, cape, mount, food and potions with in-game icons. In a team room builds are shared; without a team they stay in your browser.',add:'+ New build',all:'All',role:{tank:'Tank',heal:'Healer',mdps:'Melee DPS',rdps:'Ranged DPS',sup:'Support'},cont:{zvz:'ZvZ',small:'Small scale',gank:'Ganking',dung:'Dungeons',aval:'Avalon',pve:'PvE / farming',solo:'Solo'},
+slot:{weapon:'Weapon',off:'Off-hand',head:'Head',armor:'Armor',shoes:'Shoes',cape:'Cape',bag:'Bag',mount:'Mount',food:'Food',potion:'Potion'},
+srcRoom:'Builds of room “{r}” — the whole team sees them.',srcLocal:'Builds are saved in this browser. To share them with the team, join a room on the',srcLink:'Team page',
+empty:'No builds yet. Tap “+ New build”.',loadItems:'Loading the item list…',errItems:'Couldn’t load the item list. Check your connection and reload the page.',
+name:'Name',nameP:'For example: ZvZ Claymore',roleL:'Role',contL:'Content',tier:'Tier',ench:'Enchantment',notes:'Notes: spells, rotation, what to watch out for',
+save:'Save',del:'Delete',delQ:'Really delete?',link:'Copy link',copied:'Link copied',cost:'Market cost',close:'Close',saveMine:'Save for me',shared:'Build from a link',
+pick:'Pick an item',search:'Search in English or Russian…',none:'Nothing found',clear:'Remove',twoH:'two-handed weapon',
+cItem:'Item',cCity:'Cheapest',cTotal:'Total',cNo:'no prices',cLoad:'Calculating…',cErr:'The price server isn’t responding.',cNote:'Lowest sell price across cities (Black Market excluded), normal quality, same server as on the Market page.',
+by:'added by',newB:'New build',edit:'Build',
+foot:'Fan site for team Aventus, not affiliated with Sandbox Interactive. Item list — Albion Online Data Project, icons — Albion Online Render API.'}};
+const CM=window.COMMON,$=id=>document.getElementById(id),esc=CM.esc,team=CM.team;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tx=L[CM.lang],fR='all',fC='all',cur=null,isNew=false,fromLink=false,pickSlot=null,delArm=false,costH='';
+const LC={ru:'ru-RU',uk:'uk-UA',be:'be-BY',it:'it-IT',en:'en-US'};
+const num=v=>Math.round(v).toLocaleString(LC[CM.lang]||'en-US');
+/* ідентифікатор предмета для тиру/зачарування, з найближчим доступним тиром */
+function idFor(b,t,e){const o=AO.byBase(b);if(!o)return null;if(o.v[t+'.'+e])return o.v[t+'.'+e];if(o.v[t+'.0'])return o.v[t+'.0'];const ts=AO.tiers(o);const lo=ts.filter(x=>x<=t);const tt=lo.length?lo[lo.length-1]:ts[0];return o.v[tt+'.'+(o.v[tt+'.'+e]?e:0)]}
+const nameOf=b=>{const o=AO.byBase(b);return o?AO.nm(o):b};
+const is2H=b=>/^2H_/.test(b||'');
+/* сховище: кімната або браузер */
+function localAll(){try{return JSON.parse(get('ao-builds')||'{}')}catch(e){return{}}}
+function all(){
+  if(team.room){const r=(CM.room&&CM.room.builds)||(team.room.data&&team.room.data.builds)||{};const o={};for(const k in r){try{o[k]=typeof r[k]==='string'?JSON.parse(r[k]):r[k]}catch(e){}}return o}
+  return localAll();
+}
+function store(b){if(team.room){team.setBuild(b.id,b)}else{const a=localAll();a[b.id]=b;put('ao-builds',JSON.stringify(a))}}
+function remove(id){if(team.room){team.setBuild(id,null)}else{const a=localAll();delete a[id];put('ao-builds',JSON.stringify(a))}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const enc=b=>{const o={n:b.n,r:b.r,c:b.c,t:b.t,e:b.e,s:b.s,note:b.note};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));if(!o||typeof o!=='object')return null;return {n:String(o.n||'').slice(0,60),r:ROLES.includes(o.r)?o.r:'mdps',c:CONT.includes(o.c)?o.c:'zvz',t:Math.min(8,Math.max(4,+o.t||8)),e:Math.min(4,Math.max(0,+o.e||0)),s:(o.s&&typeof o.s==='object')?Object.fromEntries(Object.entries(o.s).filter(([k,v])=>SLOTS.some(s=>s[0]===k)&&typeof v==='string'&&/^[A-Z0-9_]+$/.test(v))):{},note:String(o.note||'').slice(0,1000)}}catch(e){return null}};
+function drawFilters(){
+  $('roles').innerHTML=['all',...ROLES].map(r=>`<button data-r="${r}" aria-pressed="${fR===r}">${esc(r==='all'?tx.all:tx.role[r])}</button>`).join('');
+  $('conts').innerHTML=['all',...CONT].map(c=>`<button data-c="${c}" aria-pressed="${fC===c}">${esc(c==='all'?tx.all:tx.cont[c])}</button>`).join('');
+  $('src').innerHTML=team.room?esc(tx.srcRoom.replace('{r}',team.room.name||team.room.code)):`${esc(tx.srcLocal)} <a href="team.html">${esc(tx.srcLink)}</a>.`;
+}
+const icons=b=>SLOTS.map(([k])=>b.s&&b.s[k]?`<img src="${AO.icon(idFor(b.s[k],b.t,b.e)||'',1,64)}" alt="${esc(nameOf(b.s[k]))}" title="${esc(tx.slot[k])}: ${esc(nameOf(b.s[k]))}" loading="lazy">`:'').join('');
+function drawGrid(){
+  if(!AO.items){$('grid').innerHTML='';return}
+  const v=Object.values(all()).filter(b=>(fR==='all'||b.r===fR)&&(fC==='all'||b.c===fC)).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('grid').innerHTML=v.length?v.map(b=>`<button class="bc" data-id="${esc(b.id)}" style="--rc:${RCOL[b.r]||'#e9c46a'}"><h3>${esc(b.n||tx.edit)}</h3><div class="tags"><span class="tag r">${esc(tx.role[b.r]||'')}</span><span class="tag">${esc(tx.cont[b.c]||'')}</span><span class="tag">T${b.t}${b.e?'.'+b.e:''}</span></div><div class="ics">${icons(b)}</div>${b.by&&team.room?`<span class="by">${esc(tx.by)} ${esc(team.memberName(b.by)||'')}</span>`:''}</button>`).join(''):`<p class="empty">${esc(tx.empty)}</p>`;
+}
+function openB(b,neu,link){cur=JSON.parse(JSON.stringify(b));cur.s=cur.s||{};isNew=!!neu;fromLink=!!link;delArm=false;costH='';drawBox();$('dlg').classList.remove('hide');document.body.style.overflow='hidden'}
+function closeB(){$('dlg').classList.add('hide');document.body.style.overflow='';cur=null;if(/^#b=/.test(location.hash))try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function drawBox(){
+  const b=cur;
+  $('box').innerHTML=`<div class="bh"><h2>${esc(fromLink?tx.shared:isNew?tx.newB:tx.edit)}</h2><button class="x" id="xB" aria-label="${esc(tx.close)}">×</button></div>
+  <div class="fr"><div style="grid-column:1/-1"><label for="fn">${esc(tx.name)}</label><input id="fn" maxlength="60" value="${esc(b.n||'')}" placeholder="${esc(tx.nameP)}"></div>
+  <div><label for="fr">${esc(tx.roleL)}</label><select id="fr">${ROLES.map(r=>`<option value="${r}"${b.r===r?' selected':''}>${esc(tx.role[r])}</option>`).join('')}</select></div>
+  <div><label for="fc">${esc(tx.contL)}</label><select id="fc">${CONT.map(c=>`<option value="${c}"${b.c===c?' selected':''}>${esc(tx.cont[c])}</option>`).join('')}</select></div>
+  <div><label>${esc(tx.tier)}</label><div class="pills" id="ft">${[4,5,6,7,8].map(t=>`<button data-t="${t}" aria-pressed="${b.t===t}">T${t}</button>`).join('')}</div></div>
+  <div><label>${esc(tx.ench)}</label><div class="pills" id="fe">${[0,1,2,3,4].map(e=>`<button data-e="${e}" aria-pressed="${b.e===e}">.${e}</button>`).join('')}</div></div></div>
+  <div class="slots">${SLOTS.map(([k])=>{const v=b.s[k],dis=k==='off'&&is2H(b.s.weapon);return `<button class="sl" data-s="${k}"${dis?' disabled':''}>${v?`<img src="${AO.icon(idFor(v,b.t,b.e)||'',1,64)}" alt="">`:'<i>+</i>'}<span>${esc(tx.slot[k])}</span>${v?`<b>${esc(nameOf(v))}</b>`:dis?`<b>${esc(tx.twoH)}</b>`:''}</button>`}).join('')}</div>
+  <textarea id="fnote" maxlength="1000" placeholder="${esc(tx.notes)}" aria-label="${esc(tx.notes)}">${esc(b.note||'')}</textarea>
+  <div class="acts"><button class="pri" id="sv">${esc(fromLink?tx.saveMine:tx.save)}</button><button id="cs">${esc(tx.cost)}</button><button id="lk">${esc(tx.link)}</button>${!isNew&&!fromLink?`<button class="del" id="dl">${esc(delArm?tx.delQ:tx.del)}</button>`:''}</div>
+  <div class="cost" id="costBox">${costH}</div>`;
+}
+function readForm(){const b=cur;b.n=$('fn').value.trim().slice(0,60);b.r=$('fr').value;b.c=$('fc').value;b.note=$('fnote').value.slice(0,1000)}
+function costCalc(){
+  readForm();const b=cur,ks=SLOTS.map(s=>s[0]).filter(k=>b.s[k]&&!(k==='off'&&is2H(b.s.weapon)));if(!ks.length)return;
+  const ids=ks.map(k=>idFor(b.s[k],b.t,b.e)).filter(Boolean);costH=`<p class="note">${esc(tx.cLoad)}</p>`;$('costBox').innerHTML=costH;
+  AO.prices([...new Set(ids)],1).then(d=>{
+    const m={};(d||[]).forEach(p=>{if(p.city==='Black Market'||!(p.sell_price_min>0))return;if(!m[p.item_id]||p.sell_price_min<m[p.item_id].v)m[p.item_id]={v:p.sell_price_min,c:p.city}});
+    let tot=0;const rows=ks.map(k=>{const id=idFor(b.s[k],b.t,b.e),x=m[id];if(x)tot+=x.v;return `<tr><td>${esc(tx.slot[k])}: ${esc(nameOf(b.s[k]))}</td><td>${x?esc(x.c):''}</td><td class="n">${x?num(x.v):`<span class="note">${esc(tx.cNo)}</span>`}</td></tr>`}).join('');
+    costH=`<table><thead><tr><td class="note">${esc(tx.cItem)}</td><td class="note">${esc(tx.cCity)}</td><td></td></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="2">${esc(tx.cTotal)}</td><td class="n">${num(tot)}</td></tr></tfoot></table><p class="note">${esc(tx.cNote)}</p>`;
+    if(cur===b)$('costBox').innerHTML=costH;
+  }).catch(()=>{costH=`<p class="msg2 err">${esc(tx.cErr)}</p>`;if(cur===b)$('costBox').innerHTML=costH});
+}
+function drawPick(){
+  const k=pickSlot,q=($('pq')&&$('pq').value)||'';const r=AO.search(q,k,80);
+  const list=r.map(o=>`<button class="ri" data-b="${esc(o.b)}"><img src="${AO.icon(idFor(o.b,cur.t,0)||'',1,64)}" alt="" loading="lazy"><span>${esc(AO.nm(o))}</span></button>`).join('');
+  if(!$('pq')){$('pbox').innerHTML=`<div class="bh"><h2>${esc(tx.pick)}: ${esc(tx.slot[k])}</h2><button class="x" id="xP" aria-label="${esc(tx.close)}">×</button></div><input id="pq" type="search" placeholder="${esc(tx.search)}" aria-label="${esc(tx.search)}" autocomplete="off">${cur.s[k]?`<div class="acts" style="margin-top:8px"><button class="del" id="pClr">${esc(tx.clear)}</button></div>`:''}<div class="res" id="pres"></div>`}
+  $('pres').innerHTML=list||`<p class="note">${esc(tx.none)}</p>`;
+}
+function openPick(k){pickSlot=k;$('pbox').innerHTML='';drawPick();$('pk').classList.remove('hide');setTimeout(()=>{const i=$('pq');if(i&&window.matchMedia('(min-width:760px)').matches)i.focus()},50)}
+function closePick(){$('pk').classList.add('hide');pickSlot=null}
+function apply(){
+  tx=L[CM.lang];document.documentElement.lang=CM.lang;document.title=tx.title+' — Aventus';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=tx[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===CM.lang));
+  $('add').textContent=tx.add;drawFilters();drawGrid();if(cur){readForm();drawBox()}if(pickSlot){$('pbox').innerHTML='';drawPick()}
+  if(!AO.items&&!$('state').innerHTML)$('state').innerHTML=`<p class="msg2">${esc(tx.loadItems)}</p>`;
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)CM.setLang(b.dataset.l)});
+$('roles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;fR=b.dataset.r;drawFilters();drawGrid()});
+$('conts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;fC=b.dataset.c;drawFilters();drawGrid()});
+$('add').addEventListener('click',()=>{if(!AO.items)return;openB({id:newId(),n:'',r:fR!=='all'?fR:'mdps',c:fC!=='all'?fC:'zvz',t:8,e:0,s:{},note:''},true)});
+$('grid').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(!c)return;const b=all()[c.dataset.id];if(b)openB(b,false)});
+$('box').addEventListener('click',e=>{
+  if(e.target.closest('#xB')){closeB();return}
+  const t=e.target.closest('#ft [data-t]');if(t){readForm();cur.t=+t.dataset.t;costH='';drawBox();return}
+  const n=e.target.closest('#fe [data-e]');if(n){readForm();cur.e=+n.dataset.e;costH='';drawBox();return}
+  const s=e.target.closest('.sl[data-s]');if(s&&!s.disabled){readForm();openPick(s.dataset.s);return}
+  if(e.target.closest('#sv')){readForm();const b=cur;if(fromLink){b.id=newId()}b.at=Date.now();if(team.user)b.by=team.user.uid;if(is2H(b.s.weapon))delete b.s.off;store(b);closeB();drawGrid();return}
+  if(e.target.closest('#cs')){costCalc();return}
+  if(e.target.closest('#lk')){readForm();const u=location.origin+location.pathname+'#b='+enc(cur);const done=()=>{const x=$('lk');if(x){x.textContent=tx.copied;setTimeout(()=>{if($('lk'))$('lk').textContent=tx.link},1800)}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>prompt(tx.link,u));else prompt(tx.link,u);return}
+  if(e.target.closest('#dl')){if(!delArm){readForm();delArm=true;drawBox();return}remove(cur.id);closeB();drawGrid()}});
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeB()});
+$('pk').addEventListener('click',e=>{if(e.target.id==='pk'||e.target.closest('#xP')){closePick();return}
+  if(e.target.closest('#pClr')){delete cur.s[pickSlot];closePick();costH='';drawBox();return}
+  const r=e.target.closest('.ri[data-b]');if(r){cur.s[pickSlot]=r.dataset.b;if(pickSlot==='weapon'&&is2H(r.dataset.b))delete cur.s.off;closePick();costH='';drawBox()}});
+$('pk').addEventListener('input',e=>{if(e.target.id==='pq')drawPick()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(pickSlot)closePick();else if(cur)closeB()});
+CM.on('lang',apply);CM.on('room',()=>{drawFilters();drawGrid()});CM.on('auth',()=>{drawFilters();drawGrid()});
+apply();
+AO.onRu(()=>{drawGrid();if(cur){readForm();drawBox()}if(pickSlot)drawPick()});
+AO.load().then(()=>{$('state').innerHTML='';AO.loadRu().catch(()=>{});drawGrid();const m=(location.hash||'').match(/^#b=(.+)$/);if(m){const b=dec(m[1]);if(b){b.id=newId();openB(b,true,true)}}}).catch(()=>{$('state').innerHTML=`<p class="msg2 err">${esc(tx.errItems)}</p>`});
+}
+</script>
+</body>
+</html>

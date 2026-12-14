@@ -11,6 +11,17 @@ window.AV_UPDATES = [
   {
     date: "2026-12-14",
     text: {
+      uk: "Новий розділ Albion Online: «Ринок» з цінами по всіх містах і розрахунком перепродажу та «Білди» для команди з іконками й вартістю за ринком.",
+      ru: "Новый раздел Albion Online: «Рынок» с ценами во всех городах и расчётом перепродажи и «Билды» для команды с иконками и стоимостью по рынку.",
+      be: "Новы раздзел Albion Online: «Рынак» з цэнамі ва ўсіх гарадах і разлікам перапродажу і «Білды» для каманды з іконкамі і коштам па рынку.",
+      it: "Nuova sezione Albion Online: «Mercato» con i prezzi in tutte le città e il calcolo della rivendita, e «Build» per il team con icone e costo al mercato.",
+      en: "New Albion Online section: Market with prices in every city and resale math, and team Builds with icons and market cost."
+    },
+    link: "albion-market.html"
+  },
+  {
+    date: "2026-12-14",
+    text: {
       uk: "Сайт тепер є й білоруською: натисніть BE угорі.",
       ru: "Сайт теперь есть и на белорусском: нажмите BE вверху.",
       be: "Сайт цяпер ёсць і па-беларуску: націсніце BE уверсе.",
